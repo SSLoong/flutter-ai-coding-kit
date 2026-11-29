@@ -135,6 +135,13 @@
 
 ---
 
+### UIScene（iOS UIScene 生命周期迁移）
+
+- [audit-uiscene-readiness.md](uiscene/audit-uiscene-readiness.md) — 审计当前工程是否已采纳 UIScene、AppDelegate 是否定制、应该走自动迁移还是手工迁移
+- [migrate-app-or-plugin-to-uiscene.md](uiscene/migrate-app-or-plugin-to-uiscene.md) — 按工程类型（Flutter 应用 / add-to-app / 插件）安全应用迁移并给出验证步骤
+
+---
+
 ## 🎯 使用方法
 
 1. **选择场景**：找到匹配你需求的提示词文件

@@ -125,6 +125,14 @@
 
 - [preview-dart-migrate.md](sdk/preview-dart-migrate.md) — 预览 dart migrate 变更，审查 prepare/bump/cleanup 步骤
 - [apply-and-verify-dart-migrate.md](sdk/apply-and-verify-dart-migrate.md) — 安全应用迁移并用分析、测试、构建验证
+
+---
+
+### Android（Android 平台构建与配置）
+
+- [audit-built-in-kotlin-readiness.md](android/audit-built-in-kotlin-readiness.md) — 审计应用与插件是否已迁移 Built-in Kotlin，判断能否启用 AGP 9 new DSL
+- [migrate-gradle-to-built-in-kotlin.md](android/migrate-gradle-to-built-in-kotlin.md) — 安全迁移应用或插件的 Gradle 配置到 Built-in Kotlin，并做构建验证
+
 ---
 
 ## 🎯 使用方法

@@ -68,6 +68,7 @@ flutter-ai-coding-kit/
 | [Flutter Widget Previewer](workflows/flutter-widget-previewer.md) | ✅ | 用 @Preview 注解在预览器中实时查看组件，快速迭代设计变体 |
 | [Flutter Web Wasm 与缓存](workflows/flutter-web-wasm-and-caching.md) | ✅ | Wasm 编译、内容哈希缓存破坏与 JS interop 审计迁移 |
 | [dart migrate SDK 语言版本升级](workflows/dart-migrate-sdk-upgrade.md) | ✅ | 自动迁移项目的 Dart 语言版本约束并应用必要修复 |
+| [A2UI 1.0 与 a2ui_flutter 生成式 UI](workflows/a2ui-flutter-generative-ui.md) | ✅ | 在 Flutter 应用里渲染 Agent 生成的交互界面，实现动态、个性化的用户体验 |
 
 ---
 

@@ -127,6 +127,12 @@
 - [apply-and-verify-dart-migrate.md](sdk/apply-and-verify-dart-migrate.md) — 安全应用迁移并用分析、测试、构建验证
 ---
 
+### GenUI（生成式 UI）
+
+- [audit-genui-fit.md](genui/audit-genui-fit.md) — 审计现有产品或页面，判断哪些流程适合 A2UI 生成式 UI、哪些必须保持确定性 UI，并列出风险
+- [integrate-a2ui-flutter.md](genui/integrate-a2ui-flutter.md) — 按官方 API 接入 MessageProcessor + basicCatalog + A2uiSurface，或扩展自定义 catalog
+---
+
 ## 🎯 使用方法
 
 1. **选择场景**：找到匹配你需求的提示词文件

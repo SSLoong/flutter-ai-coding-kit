@@ -99,6 +99,8 @@
 
 - [define-pigeon-api.md](platform/define-pigeon-api.md) — 从业务需求生成 Pigeon API 定义与生成配置
 - [implement-and-fix-pigeon.md](platform/implement-and-fix-pigeon.md) — 在 Android/iOS 实现 HostApi、接入 FlutterApi，或根据生成/编译报错修复
+- [audit-pigeon-native-interop-fit.md](platform/audit-pigeon-native-interop-fit.md) — 审计现有 Pigeon/插件/调用，判断该保持平台通道、试用 Native Interop，还是改走原始 FFIgen/JNIgen
+- [enable-pigeon-native-interop.md](platform/enable-pigeon-native-interop.md) — 在已决定试用的前提下，改 @ConfigurePigeon、生成、按官方方式注册与 Dart 侧接入
 ---
 
 ### Interop（直接原生互操作）

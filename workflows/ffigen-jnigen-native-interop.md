@@ -52,7 +52,7 @@ AI 适合起草生成配置、包装惯用 Dart API,但原生绑定必须在本�
 - **FFIgen / JNIgen(本文)**:要绑定已存在的 C/Objective-C/Java/Kotlin API,或在后台 isolate 高频同步访问原生内存。Android 用 JNIgen 绑定 Java/Kotlin,iOS/macOS 用 FFIgen 绑定 Objective-C(含 `@objc` 注解的 Swift)或 C。生成的绑定不是跨平台的,是某一平台 API 的镜像。你要在 Dart 侧管理原生内存生命周期(`release()` / `using()` / `WeakReference`)和线程(UI isolate 禁止重同步调用)。
 - **Pigeon 平台通道**:应用或插件里新的一组跨平台调用,数据是枚举、数据类、可空字段,调用频率是用户操作或偶发查询。Pigeon 生成的是自顶向下的契约,两侧签名一致,内存由平台通道管理。见 [Pigeon 工作流](pigeon-platform-channels.md)。
 - **手写 MethodChannel**:对方已规定 channel 名、方法名,或方法名到运行时才知道。
-- **Pigeon Native Interop(useJni / useFfi)**:官方博客(2026-11-12)和文档仍标为 preview,不作为默认。它不支持 `@TaskQueue`;多 Engine 路由在 Flutter 3.50 之前有已知限制。需要时先读 [native_interop_guide.md](https://github.com/flutter/packages/blob/main/packages/pigeon/native_interop_guide.md) 单独验证。
+- **Pigeon Native Interop(useJni / useFfi)**:官方博客(2026-11-12)和文档仍标为 preview,不作为默认。它不支持 `@TaskQueue`;多 Engine 路由在 Flutter 3.50 之前有已知限制。需要时见 [Pigeon Native Interop 预览工作流](pigeon-native-interop.md) 与 [native_interop_guide.md](https://github.com/flutter/packages/blob/main/packages/pigeon/native_interop_guide.md)。
 
 **与 Pigeon 的互补关系:**
 

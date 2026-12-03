@@ -539,6 +539,7 @@ Widget 树层级：HomeScreen → TabBarView → 5 个 Tab（每个 Tab 有 ~200
 - Flutter 性能优化官方文档：[https://docs.flutter.dev/perf](https://docs.flutter.dev/perf)
 - Flutter Performance 最佳实践：[https://docs.flutter.dev/perf/best-practices](https://docs.flutter.dev/perf/best-practices)
 - DevTools Performance 面板使用：[https://docs.flutter.dev/tools/devtools/performance](https://docs.flutter.dev/tools/devtools/performance)
+- 互补工作流：[Impeller 桌面默认渲染器验证](./impeller-desktop-default.md) — 仅在怀疑渲染器保真度或桌面升级后的 shader/GPU 差异时使用（本工作流优先用于应用代码/时间线问题）
 
 ---
 

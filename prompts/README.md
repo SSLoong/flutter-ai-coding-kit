@@ -41,6 +41,12 @@
 - [fix-jank-from-timeline.md](performance/fix-jank-from-timeline.md) — 修复 Timeline 诊断出的卡顿问题
 ---
 
+### Rendering（渲染器）
+
+- [audit-impeller-status.md](rendering/audit-impeller-status.md) — 审计项目 Impeller 配置状态，判断默认渲染器并给出升级建议
+- [compare-and-report-impeller.md](rendering/compare-and-report-impeller.md) — 对比 Impeller vs Skia，准备官方提单材料
+---
+
 ### Accessibility（无障碍）
 
 - [add-semantics-labels.md](accessibility/add-semantics-labels.md) — 补充 Semantics 语义标签

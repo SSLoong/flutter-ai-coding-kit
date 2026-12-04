@@ -161,6 +161,13 @@
 
 - [audit-genui-fit.md](genui/audit-genui-fit.md) — 审计现有产品或页面，判断哪些流程适合 A2UI 生成式 UI、哪些必须保持确定性 UI，并列出风险
 - [integrate-a2ui-flutter.md](genui/integrate-a2ui-flutter.md) — 按官方 API 接入 MessageProcessor + basicCatalog + A2uiSurface，或扩展自定义 catalog
+
+---
+
+### Platform Views（平台视图）
+
+- [audit-platform-view-usage.md](platform-views/audit-platform-view-usage.md) — 审计项目中 Android Platform View 用法与当前合成路径，判断是否值得启用 HCPP
+- [enable-and-verify-hcpp.md](platform-views/enable-and-verify-hcpp.md) — 按官方方式启用 HCPP、生成验证清单与 Manifest 配置，含回退策略
 ---
 
 ## 🎯 使用方法

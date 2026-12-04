@@ -125,6 +125,14 @@
 
 - [preview-dart-migrate.md](sdk/preview-dart-migrate.md) — 预览 dart migrate 变更，审查 prepare/bump/cleanup 步骤
 - [apply-and-verify-dart-migrate.md](sdk/apply-and-verify-dart-migrate.md) — 安全应用迁移并用分析、测试、构建验证
+
+---
+
+### Platform Views（平台视图）
+
+- [audit-platform-view-usage.md](platform-views/audit-platform-view-usage.md) — 审计项目中 Android Platform View 用法与当前合成路径，判断是否值得启用 HCPP
+- [enable-and-verify-hcpp.md](platform-views/enable-and-verify-hcpp.md) — 按官方方式启用 HCPP、生成验证清单与 Manifest 配置，含回退策略
+
 ---
 
 ## 🎯 使用方法

@@ -68,6 +68,7 @@ flutter-ai-coding-kit/
 | [Flutter Widget Previewer](workflows/flutter-widget-previewer.md) | ✅ | 用 @Preview 注解在预览器中实时查看组件，快速迭代设计变体 |
 | [Flutter Web Wasm 与缓存](workflows/flutter-web-wasm-and-caching.md) | ✅ | Wasm 编译、内容哈希缓存破坏与 JS interop 审计迁移 |
 | [dart migrate SDK 语言版本升级](workflows/dart-migrate-sdk-upgrade.md) | ✅ | 自动迁移项目的 Dart 语言版本约束并应用必要修复 |
+| [Android HCPP 平台视图启用与验证](workflows/android-hcpp-platform-views.md) | ✅ | 启用 Hybrid Composition++ 合成策略，解决 Platform View 滚动撕裂与输入问题（需先用 Timeline 排除应用层问题） |
 
 ---
 

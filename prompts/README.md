@@ -170,6 +170,12 @@
 - [enable-and-verify-hcpp.md](platform-views/enable-and-verify-hcpp.md) — 按官方方式启用 HCPP、生成验证清单与 Manifest 配置，含回退策略
 ---
 
+### Android（Intent 与引擎旗标）
+
+- [audit-intent-extras-and-engine-flags.md](android/audit-intent-extras-and-engine-flags.md) — 审计 Manifest、启动代码与 CI，判断 Flutter 3.50 入口校验和 release 引擎旗标限制是否命中
+- [migrate-and-verify-intent-hardening.md](android/migrate-and-verify-intent-hardening.md) — 按选定策略改清单与启动代码，并分开验证 release 忽略、深链与 CLI fatal
+---
+
 ## 🎯 使用方法
 
 1. **选择场景**：找到匹配你需求的提示词文件

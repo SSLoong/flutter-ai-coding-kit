@@ -127,6 +127,12 @@
 - [apply-and-verify-dart-migrate.md](sdk/apply-and-verify-dart-migrate.md) — 安全应用迁移并用分析、测试、构建验证
 ---
 
+### Android（Intent 与引擎旗标）
+
+- [audit-intent-extras-and-engine-flags.md](android/audit-intent-extras-and-engine-flags.md) — 审计 Manifest、启动代码与 CI，判断 Flutter 3.50 入口校验和 release 引擎旗标限制是否命中
+- [migrate-and-verify-intent-hardening.md](android/migrate-and-verify-intent-hardening.md) — 按选定策略改清单与启动代码，并分开验证 release 忽略、深链与 CLI fatal
+---
+
 ## 🎯 使用方法
 
 1. **选择场景**：找到匹配你需求的提示词文件

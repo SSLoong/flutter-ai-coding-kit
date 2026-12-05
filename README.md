@@ -68,6 +68,7 @@ flutter-ai-coding-kit/
 | [Flutter Widget Previewer](workflows/flutter-widget-previewer.md) | ✅ | 用 @Preview 注解在预览器中实时查看组件，快速迭代设计变体 |
 | [Flutter Web Wasm 与缓存](workflows/flutter-web-wasm-and-caching.md) | ✅ | Wasm 编译、内容哈希缓存破坏与 JS interop 审计迁移 |
 | [dart migrate SDK 语言版本升级](workflows/dart-migrate-sdk-upgrade.md) | ✅ | 自动迁移项目的 Dart 语言版本约束并应用必要修复 |
+| [Android Intent 入口校验与 Release 引擎旗标](workflows/android-intent-security.md) | ✅ | Flutter 3.50：release 校验入口 extras、忽略引擎旗标；匹配清单的深链仍可用 |
 
 ---
 

@@ -920,6 +920,7 @@ _flutter.loader.load({
 - 审计 Wasm 兼容性与 JS interop：[prompts/web/audit-wasm-and-js-interop.md](../prompts/web/audit-wasm-and-js-interop.md)
 - 配置 Wasm 构建与缓存：[prompts/web/setup-wasm-build-and-cache.md](../prompts/web/setup-wasm-build-and-cache.md)
 - 上下文工程：[docs/context-engineering.md](../docs/context-engineering.md)
+- **Flutter Web viewport-fit=cover 与 SafeArea**：[web-viewport-fit-cover-safearea.md](web-viewport-fit-cover-safearea.md) — 移动浏览器视口/安全区适配（本文聚焦构建部署，视口/SafeArea 走那边）
 - Flutter 3.50 发布博客：[https://flutter.dev/blog/whats-new-in-flutter-3-50](https://flutter.dev/blog/whats-new-in-flutter-3-50)
 - WebAssembly 支持官方文档：[https://docs.flutter.dev/platform-integration/web/wasm](https://docs.flutter.dev/platform-integration/web/wasm)
 - Web 部署官方文档：[https://docs.flutter.dev/deployment/web](https://docs.flutter.dev/deployment/web)

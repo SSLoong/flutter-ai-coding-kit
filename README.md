@@ -69,6 +69,7 @@ flutter-ai-coding-kit/
 | [官方 Flutter AI Agent 插件与 Package Skills](workflows/flutter-ai-agent-plugins.md) | ✅ | 安装官方插件、配置 MCP/Skills/Rules、与项目模板并存 |
 | [Flutter Widget Previewer](workflows/flutter-widget-previewer.md) | ✅ | 用 @Preview 注解在预览器中实时查看组件，快速迭代设计变体 |
 | [Flutter Web Wasm 与缓存](workflows/flutter-web-wasm-and-caching.md) | ✅ | Wasm 编译、内容哈希缓存破坏与 JS interop 审计迁移 |
+| [Flutter Web viewport-fit=cover 与 SafeArea](workflows/web-viewport-fit-cover-safearea.md) | ✅ | 3.50 起若已声明 viewport-fit=cover，需用 SafeArea 避开刘海，或去掉该属性 |
 | [dart migrate SDK 语言版本升级](workflows/dart-migrate-sdk-upgrade.md) | ✅ | 自动迁移项目的 Dart 语言版本约束并应用必要修复 |
 | [Swift Package Manager 迁移](workflows/swift-package-manager-migration.md) | ✅ | 从 CocoaPods 迁移到 SwiftPM,审计插件支持并安全移除 CocoaPods |
 | [Flutter iOS UIScene 生命周期迁移](workflows/uiscene-lifecycle-migration.md) | ✅ | 应对 Xcode 27 强制要求，从 AppDelegate 迁移到 UIScene，含 add-to-app 与插件迁移路径 |

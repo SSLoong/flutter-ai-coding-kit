@@ -129,6 +129,8 @@
 
 - [audit-wasm-and-js-interop.md](web/audit-wasm-and-js-interop.md) — 审计 Wasm 兼容性与遗留 JS interop，判断能否上 Wasm
 - [setup-wasm-build-and-cache.md](web/setup-wasm-build-and-cache.md) — 配置 Wasm 构建、内容哈希缓存头与 Service Worker
+- [audit-viewport-fit-and-safearea.md](web/audit-viewport-fit-and-safearea.md) — 检查 viewport-fit=cover 配置与 SafeArea 使用，判断是否受 Flutter 3.50 breaking change 影响
+- [migrate-viewport-fit-cover-safearea.md](web/migrate-viewport-fit-cover-safearea.md) — 包装 SafeArea 避开刘海/Home 指示条，或移除 viewport-fit=cover 回到安全区内
 ### SDK（SDK 版本升级）
 
 - [preview-dart-migrate.md](sdk/preview-dart-migrate.md) — 预览 dart migrate 变更，审查 prepare/bump/cleanup 步骤

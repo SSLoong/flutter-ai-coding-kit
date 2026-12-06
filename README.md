@@ -51,7 +51,8 @@ flutter-ai-coding-kit/
 | [Golden 测试实践](workflows/golden-test-practice.md) | ✅ | UI 快照测试与多尺寸验证 |
 | [Patrol UI 自动化](workflows/patrol-ui-automation.md) | ✅ | 端到端测试流程 + 原生交互 |
 | [Flavor 多环境配置](workflows/flavor-multi-env.md) | ✅ | dev/staging/prod 环境隔离 |
-| [性能 Timeline 分析](workflows/performance-timeline.md) | ✅ | AI 辅助解读 DevTools Performance 数据 |
+| [性能 Timeline 分析](workflows/performance-timeline.md) | ✅ | AI 辅助解读 DevTools Performance 数据（先查应用代码/时间线问题） |
+| [Impeller 桌面默认渲染器验证](workflows/impeller-desktop-default.md) | ✅ | 验证 3.47+ 桌面 Impeller 默认渲染器并在必要时临时回退（互补于 Timeline 工作流） |
 | [Semantics 无障碍](workflows/semantics-accessibility.md) | ✅ | 可访问性标签与测试 |
 | [主题与 UI 一致性](workflows/theme-consistency.md) | ✅ | Material 3 主题迁移与明暗色支持 |
 | [material_ui / cupertino_ui 独立包迁移](workflows/material-cupertino-ui-packages.md) | ✅ | 从框架内设计库迁移到独立发布的组件包(Flutter 3.50 官方 breaking change) |

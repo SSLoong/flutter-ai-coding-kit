@@ -74,6 +74,7 @@ flutter-ai-coding-kit/
 | [Flutter iOS UIScene 生命周期迁移](workflows/uiscene-lifecycle-migration.md) | ✅ | 应对 Xcode 27 强制要求，从 AppDelegate 迁移到 UIScene，含 add-to-app 与插件迁移路径 |
 | [AGP 9 与 Built-in Kotlin 迁移](workflows/agp9-built-in-kotlin-migration.md) | ✅ | 应用与插件迁移到 Android Gradle Plugin 9 新 DSL 与 Built-in Kotlin |
 | [A2UI 1.0 与 a2ui_flutter 生成式 UI](workflows/a2ui-flutter-generative-ui.md) | ✅ | 在 Flutter 应用里渲染 Agent 生成的交互界面，实现动态、个性化的用户体验 |
+| [Android HCPP 平台视图启用与验证](workflows/android-hcpp-platform-views.md) | ✅ | 启用 Hybrid Composition++ 合成策略，解决 Platform View 滚动撕裂与输入问题（需先用 Timeline 排除应用层问题） |
 
 ---
 

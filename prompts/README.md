@@ -166,6 +166,13 @@
 
 ---
 
+### Conversation（客户端对话选型）
+
+- [audit-conversation-approach.md](conversation/audit-conversation-approach.md) — 审计产品需求，判断该自研会话层、用对话框架（Flutter AI Toolkit / Stream），还是加 A2UI/事件协议，并列出分层方案
+- [draft-conversation-architecture.md](conversation/draft-conversation-architecture.md) — 按审计结果起草分层方案，明确会话壳、事件协议、GenUI 表面、确定性页面的职责与数据流向
+
+---
+
 ### Platform Views（平台视图）
 
 - [audit-platform-view-usage.md](platform-views/audit-platform-view-usage.md) — 审计项目中 Android Platform View 用法与当前合成路径，判断是否值得启用 HCPP

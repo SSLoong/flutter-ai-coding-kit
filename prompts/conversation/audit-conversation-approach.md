@@ -61,6 +61,7 @@
    - 自研会话层
    - Flutter AI Toolkit(官方框架)
    - Stream `stream_chat_flutter_ai`(第三方)
+   - CopilotKit Flutter(Very Good Ventures 开发、早期版本 0.1.0、基于 AG-UI、需 Copilot Runtime)
    - 其它
 
    给出理由:
@@ -68,6 +69,7 @@
    - 已有系统集成
    - 时间成本
    - 维护复杂度
+   - 是否需要 AG-UI 事件 + 前端工具 + 共享状态
 
 2. **GenUI 场景判断**:
    列出哪些场景需要 A2UI 生成式 UI,哪些用确定性 UI:

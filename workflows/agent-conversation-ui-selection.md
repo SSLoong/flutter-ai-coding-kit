@@ -4,7 +4,7 @@
 
 > 作者:Loong (SSLoong) | 日期:2026-12-07
 
-本文对齐 **Flutter AI Toolkit 1.0**、**A2UI 1.0**(a2ui_flutter 0.5.0)、**stream_chat_flutter_ai 0.3.0** 及官方文档核对日期 **2026-12-07**。
+本文对齐 **Flutter AI Toolkit 1.0**、**A2UI 1.0**(a2ui_flutter 0.6.0)、**stream_chat_flutter_ai 0.3.0**、**CopilotKit Flutter 0.1.0** 及官方文档核对日期 **2026-12-08**。
 
 ---
 
@@ -278,6 +278,7 @@ LlmChatView(
 - **AG-UI**:事件流(事件模型)
 - **A2UI**:UI 描述(组件树)
 - 两者可组合:AG-UI 传事件,A2UI 渲染界面
+- **CopilotKit Flutter** 是基于 AG-UI 的 Flutter 客户端 SDK 例子,但 AG-UI 本身仍是事件协议,不是 UI 框架
 
 **社区包**:
 
@@ -297,21 +298,95 @@ LlmChatView(
 
 ---
 
+### 6. CopilotKit Flutter SDK(Very Good Ventures,基于 AG-UI 的 Agent 客户端)
+
+**官方文档**:
+- https://pub.dev/packages/copilotkit_flutter (版本 0.1.0,核对日期 2026-12-08)
+- https://pub.dev/packages/copilotkit (纯 Dart 核心 0.1.0)
+- https://github.com/VGVentures/copilotkit_flutter_sdk
+
+**重要说明**:
+
+- ⚠️ 这是 **Very Good Ventures 开发的 CopilotKit Flutter SDK**
+- ⚠️ **不是 Flutter 团队官方包**
+- ⚠️ **不是 CopilotKit 官方仓库本身**
+- ✅ MIT license,版本 0.1.0 属于早期版本
+
+**定位**:
+
+- **基于 AG-UI 的 Flutter 客户端 SDK**
+- Flutter 应用通过它与 Copilot Runtime 上的 Agent 以 AG-UI 通信
+- 流式回复、前端工具在 App 内执行并在聊天中渲染 Flutter 组件、共享状态
+
+**架构**:
+
+- `packages/copilotkit`:纯 Dart 核心(客户端、agents、tools、AG-UI 传输),无 Flutter 依赖
+- `packages/copilotkit_flutter`:Flutter 层(CopilotKit、CopilotAgentScope、AgentStateBuilder、CopilotTool、CopilotHumanInTheLoop、ToolRenderer、ToolCallWidget、CopilotChatProvider、CopilotChatBloc 等),并 re-export 核心
+
+**能力**:
+
+- ✅ 连接 Copilot Runtime 运行 Agent
+- ✅ 流式回复与消息快照
+- ✅ 前端工具(`CopilotTool`)与客户端工具执行
+- ✅ 人机确认 UI(`CopilotHumanInTheLoop`):注册 `HumanInTheLoopTool`,在聊天里渲染 Approve / Reject 审批卡片
+- ✅ 共享状态(Agent 与客户端共享)
+- ✅ 组件注册(`CopilotComponent`):Agent 在聊天中展示 Flutter 组件
+- ✅ 支持 Flutter web(含 WebAssembly),浏览器跨域需运行时处理 CORS
+- ✅ Automatic Learning 轨迹捕获(实验性,需 CopilotKit Intelligence 早期访问)
+
+**不解决什么**:
+
+- ❌ **没有现成的整页聊天窗口组件**:提供会话状态(`CopilotChatBloc`)和工具卡片/人机确认组件,聊天窗口 UI 需自行搭建;以当前 API 文档为准
+- ❌ 不管登录支付闭环(需自己实现回跳)
+- ❌ 不是 A2UI 协议实现
+
+**运行时依赖**:
+
+- 需要本地 Copilot Runtime(Node.js 20+)
+- 需要模型提供方 API key(OpenAI 默认,另有 Google Gemini、Anthropic、MiniMax)
+- 密钥放在服务端/运行时侧
+
+**人机确认边界**:
+
+- `CopilotHumanInTheLoop` 注册 `HumanInTheLoopTool`,在聊天里渲染审批卡片(Approve / Reject)
+- 这是**产品侧的人机确认 UI**,不等于登录、支付、正式下单可以在聊天里完成
+- 高风险操作仍需回正式 App 页面
+
+**计费**:
+
+- 客户端框架本身的能力 ≠ 模型/运行时的计费
+- CopilotKit Intelligence 的 learning(early access)是另一托管能力,需单独核对
+
+**适合场景**:
+
+- 后端/运行时已经是 Copilot Runtime 或需要 AG-UI 事件 + 前端工具 + 共享状态
+- 愿意自行搭建聊天窗口 UI,只需要会话状态与工具渲染
+- 需要在聊天中展示审批/确认卡片
+
+**注意**:
+
+- 版本 0.1.0 属于早期版本,选型时需标注成熟度风险
+- 若选用,必须标明「Very Good Ventures 开发、早期版本 0.1.0、基于 AG-UI、需 Copilot Runtime」
+- 再次核对官方文档确认聊天窗口组件的可用性
+
+---
+
 ## 🗂️ 决策表:何时用什么
 
 ### 场景适用度
 
-| 需求 | 自研会话层 | Flutter AI Toolkit | Stream AI 组件 | A2UI GenUI | 确定性页面 | 说明 |
-|------|-----------|-------------------|---------------|-----------|-----------|------|
-| 尽快有一个能用的多轮流式聊天窗口 | ⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐ | ⭐ | 官方框架开箱即用 |
-| 深度品牌化、复杂中断/重试/会话同步 | ⭐⭐⭐⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐ | ⭐ | 自研最大控制 |
-| 已有自研 IM 系统 | ⭐⭐⭐⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐ | ⭐ | 集成已有系统 |
-| 展示推理过程、工具调用卡片、工具审批 UI | ⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐ | ⭐ | Stream 开箱最全 |
-| 回复必须是随上下文变化的交互界面(对比、筛选) | ⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐ | GenUI 专长 |
-| 固定详情页、设置、列表 | ⭐ | ⭐ | ⭐ | ⭐ | ⭐⭐⭐⭐⭐ | 确定性 UI 首选 |
-| 登录/支付/正式下单 | ⭐ | ⭐ | ⭐ | ⭐ | ⭐⭐⭐⭐⭐ | **必须回正式 App** |
-| 跨端(Flutter + Web + 原生)同一套 Agent UI | ⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐ | A2UI 跨端统一 |
-| 不信任的第三方 Agent | ⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ | GenUI 白名单+沙箱 |
+| 需求 | 自研会话层 | Flutter AI Toolkit | Stream AI 组件 | CopilotKit Flutter | A2UI GenUI | 确定性页面 | 说明 |
+|------|-----------|-------------------|---------------|-------------------|-----------|-----------|------|
+| 尽快有一个能用的多轮流式聊天窗口 | ⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐ | ⭐ | ⭐ | 官方框架开箱即用 |
+| 深度品牌化、复杂中断/重试/会话同步 | ⭐⭐⭐⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐ | ⭐ | 自研最大控制 |
+| 已有自研 IM 系统 | ⭐⭐⭐⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐ | ⭐ | 集成已有系统 |
+| 展示推理过程、工具调用卡片、工具审批 UI | ⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐ | ⭐ | Stream 开箱最全 |
+| 后端已是 Copilot Runtime,需 AG-UI + 前端工具 | ⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐ | ⭐ | CopilotKit 专长 |
+| 回复必须是随上下文变化的交互界面(对比、筛选) | ⭐⭐ | ⭐⭐ | ⭐⭐ | 需核对 | ⭐⭐⭐⭐⭐ | ⭐ | GenUI 专长 |
+| 固定详情页、设置、列表 | ⭐ | ⭐ | ⭐ | ⭐ | ⭐ | ⭐⭐⭐⭐⭐ | 确定性 UI 首选 |
+| 登录/支付/正式下单 | ⭐ | ⭐ | ⭐ | ⭐ | ⭐ | ⭐⭐⭐⭐⭐ | **必须回正式 App** |
+| 跨端(Flutter + Web + 原生)同一套 Agent UI | ⭐⭐ | ⭐⭐ | ⭐⭐ | 需核对 | ⭐⭐⭐⭐⭐ | ⭐⭐ | A2UI 跨端统一 |
+| 不信任的第三方 Agent | ⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ | GenUI 白名单+沙箱 |
 
 ### 技术决策树
 
@@ -325,6 +400,9 @@ LlmChatView(
 │
 ├─ 需要开箱即用的工具审批/授权 UI?
 │  └─ 是 → Stream `stream_chat_flutter_ai`(第三方,需核对绑定)
+│
+├─ 后端/运行时已是 Copilot Runtime 或需要 AG-UI 事件 + 前端工具 + 共享状态?
+│  └─ 是 → 评估 CopilotKit Flutter(Very Good Ventures,早期版本 0.1.0)
 │
 ├─ Agent 回复必须是随上下文变化的交互界面?
 │  ├─ 是 → 会话壳 + A2UI GenUI surface
@@ -402,15 +480,16 @@ LlmChatView(
 | 查询天气 | ✅ 能(调 API) | 自动执行 | 低风险,只读 |
 | 推荐酒店 | ✅ 能(调搜索 API) | 自动执行 | 低风险,只读 |
 | 修改行程草案 | ✅ 能(写草稿) | 自动执行,最终需人确认 | 中风险,可撤销 |
-| 预订酒店 | ✅ 能(调预订 API) | **必须人确认** | 高风险,不可逆 |
-| 发起支付 | ✅ 能(调支付 API) | **必须人确认** | 高风险,涉及资金 |
-| 登录授权 | ✅ 能(OAuth 流程) | **必须人确认** | 高风险,账户安全 |
+| 预订酒店 | ✅ 能(调预订 API) | **必须人确认,回正式 App** | 高风险,不可逆 |
+| 发起支付 | ✅ 能(调支付 API) | **必须人确认,回正式 App** | 高风险,涉及资金 |
+| 登录授权 | ✅ 能(OAuth 流程) | **必须人确认,回正式 App** | 高风险,账户安全 |
 
 **写法**:
 
-- ✅ 「预订酒店**默认需人确认**,可配置为自动执行(仍需服务端鉴权)」
-- ✅ 「支付、登录、下单**必须人本确认**,回跳正式页面」
+- ✅ 「Agent 技术上能调用预订 API,但产品边界要求确认必须回正式 App 的正式页面由人完成」
+- ✅ 「支付、登录、下单**必须由人确认**,回跳正式页面」
 - ❌ 不要写「Agent 做不了支付」(技术上能,策略上不让)
+- ❌ 不要写「可配置为在对话里自动执行」(产品边界不允许在会话内完成正式下单)
 
 ---
 
@@ -676,7 +755,7 @@ Flutter AI Toolkit(会话壳)
 
 | 风险 | 缓解措施 |
 |------|---------|
-| GenUI 组件过重 | 限制组件树深度 < 50,监控渲染耗时 |
+| GenUI 组件过重 | 遵守协议的深度上限(a2ui_core 当前为全局深度上限 50),监控渲染耗时 |
 | 用户误在聊天里支付 | 产品设计不提供支付入口,只提供回跳 |
 | Agent 伪造登录界面 | A2UI 不注册 `TextField`(密码输入) |
 ```
@@ -797,7 +876,7 @@ Flutter AI Toolkit(会话壳)
 
 - [ ] Agent 返回 GenUI JSON 能渲染
 - [ ] 用户点击/输入能回传 Agent
-- [ ] 组件树深度 < 50(性能考虑)
+- [ ] 遵守协议的深度上限(a2ui_core 当前为全局深度上限 50 用于函数调用嵌套),并监控渲染耗时
 - [ ] 错误被捕获(无崩溃)
 
 **回跳确定性页面**:
@@ -866,7 +945,7 @@ Flutter AI Toolkit(会话壳)
 
 ### 3. 登录、支付、下单能在对话里完成吗?
 
-**绝对不行**。
+**不能在对话气泡或 GenUI surface 里完成,必须回正式 App 由人确认**。
 
 **理由**:
 
@@ -1087,7 +1166,7 @@ Flutter AI Toolkit(会话壳)
 
 ## 🔗 相关资源
 
-### 官方文档(已核对,2026-12-07)
+### 官方文档(已核对,2026-12-08)
 
 **Flutter AI Toolkit**:
 
@@ -1099,9 +1178,15 @@ Flutter AI Toolkit(会话壳)
 
 - 官方博客:https://flutter.dev/blog/a2ui-launch (2026-11-17)
 - A2UI 协议:https://a2ui.org/specification/v1.0-a2ui/
-- pub.dev:https://pub.dev/packages/a2ui_flutter (版本 0.5.0)
-- pub.dev:https://pub.dev/packages/a2ui_core (版本 0.9.0)
-- pub.dev:https://pub.dev/packages/a2ui_agent (版本 0.5.0)
+- pub.dev:https://pub.dev/packages/a2ui_flutter (版本 0.6.0,0.6.0 要求 a2ui_core ^0.10.0)
+- pub.dev:https://pub.dev/packages/a2ui_core (版本 0.10.0)
+- pub.dev:https://pub.dev/packages/a2ui_agent (版本 0.6.0)
+
+**CopilotKit Flutter SDK**(第三方,Very Good Ventures):
+
+- pub.dev:https://pub.dev/packages/copilotkit_flutter (版本 0.1.0)
+- pub.dev:https://pub.dev/packages/copilotkit (版本 0.1.0)
+- 仓库:https://github.com/VGVentures/copilotkit_flutter_sdk
 
 **Stream AI 组件**(第三方):
 

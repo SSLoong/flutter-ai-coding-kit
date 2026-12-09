@@ -84,6 +84,10 @@
    - 界面是否随上下文推理而变化
    - 结构是否固定
    - 交互是否复杂
+   - 生成式 UI 选哪条协议(A2UI JSON / OpenUI Lang)
+   - 选哪个 Flutter 渲染器(官方 a2ui_flutter / Stream 渲染器)
+   - 是否与 Stream 会话壳绑定
+   - a2ui_core 版本是否冲突(若同时用官方与 Stream A2UI 渲染器)
 
 3. **事件协议需求**(可选):
    判断是否需要 AG-UI 或自定义事件协议:

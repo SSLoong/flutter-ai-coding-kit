@@ -4,7 +4,7 @@
 
 > 作者:Loong (SSLoong) | 日期:2026-12-07
 
-本文对齐 **Flutter AI Toolkit 1.0**、**A2UI 1.0**(a2ui_flutter 0.6.0)、**stream_chat_flutter_ai 0.3.0**、**CopilotKit Flutter 0.1.0** 及官方文档核对日期 **2026-12-08**。
+本文对齐 **Flutter AI Toolkit 1.2.0**、**A2UI 1.0**(a2ui_flutter 0.6.0)、**stream_chat_flutter_ai 0.3.0**、**CopilotKit Flutter 0.1.0** 及官方文档核对日期 **2026-12-09**。
 
 ---
 
@@ -117,11 +117,11 @@ Flutter 客户端要实现对话功能时,面对的不是「四选一」的单�
 
 ### 2. Flutter AI Toolkit(官方框架)
 
-**官方文档**:https://docs.flutter.dev/ai/ai-toolkit (核对日期 2026-12-07)
+**官方文档**:https://docs.flutter.dev/ai/ai-toolkit (核对日期 2026-12-09)
 
 **定位**:
 
-- **Flutter 官方提供**的聊天 UI 框架
+- **Flutter 官方提供**的聊天 UI 框架(当前版本 1.2.0)
 - `LlmChatView` + 抽象 `LlmProvider`
 - 开箱支持 Firebase AI Logic
 
@@ -133,7 +133,8 @@ Flutter 客户端要实现对话功能时,面对的不是「四选一」的单�
 - ✅ 自定义响应组件(`ResponseBuilder`)
 - ✅ 历史序列化/反序列化
 - ✅ 可换 `LlmProvider`(自定义后端)
-- ✅ Material 与 Cupertino 适配
+- ✅ Material 与 Cupertino 适配(1.2.0 迁移到 package:material_ui / package:cupertino_ui)
+- ✅ Markdown 图片渲染(1.1.0 起默认禁用,需通过 `LlmMessageStyle.imageBuilder` 显式开启)
 
 **不解决什么**:
 
@@ -217,7 +218,7 @@ LlmChatView(
 **官方文档**:
 - https://flutter.dev/blog/a2ui-launch (2026-11-17)
 - https://a2ui.org/specification/v1.0-a2ui/
-- https://pub.dev/packages/a2ui_flutter (核对日期 2026-12-07,版本 0.5.0)
+- https://pub.dev/packages/a2ui_flutter (核对日期 2026-12-09,版本 0.6.0)
 
 **定位**:
 
@@ -263,7 +264,80 @@ LlmChatView(
 
 ---
 
-### 5. AG-UI(Agent 事件协议,可选)
+### 5. 生成式 UI 协议与 Flutter 渲染器:A2UI 与 OpenUI
+
+**关键区分**:
+
+**协议(Protocol)vs 渲染器(Renderer)**:
+- **协议层**:定义 Agent 与客户端之间传递的 UI 描述格式
+  - **A2UI 1.0**:JSON 消息(`createSurface` / `updateComponents`)
+  - **OpenUI Lang 1.0**:声明式语言(类似 JSX/DSL)
+- **渲染器层**:将协议解析为实际 Flutter Widget
+  - **官方 a2ui_flutter 0.6.0**:渲染 A2UI JSON
+  - **Stream 的 stream_chat_flutter_ai_a2ui 0.3.0**:在 Stream 会话壳内渲染 A2UI,绑定 Stream 设计体系
+  - **Stream 的 stream_chat_flutter_ai_openui 0.3.0**:在 Stream 会话壳内渲染 OpenUI Lang
+
+**重要提示**:
+- ⚠️ 选择协议 ≠ 选择渲染器:同一协议可有多个渲染器实现
+- ⚠️ Stream 的两个渲染器包都是 **Stream 公司的第三方包**,不是 Flutter 团队官方包
+- ⚠️ 两者都依赖 Stream 设计体系,会绑定 Stream 会话壳的视觉风格
+
+**Stream 的两个生成式 UI 渲染器**:
+
+1. **stream_chat_flutter_ai_a2ui 0.3.0**:
+   - pub.dev:https://pub.dev/packages/stream_chat_flutter_ai_a2ui
+   - 渲染 Agent 回复里的 A2UI 1.0 UI
+   - 通过 `AIUIHost` 的 `renderers` 参数挂载 `A2UIRenderer`
+   - 用 Stream 设计体系绘制
+   - pubspec 约束:`a2ui_core: ">=0.5.0 <0.8.0"`(注释写"Kept below 0.8.0")
+
+2. **stream_chat_flutter_ai_openui 0.3.0**:
+   - pub.dev:https://pub.dev/packages/stream_chat_flutter_ai_openui
+   - 渲染 Agent 回复里用 OpenUI Lang 1.0 写的 UI
+   - 程序写在 `openui-lang` 围栏代码块里
+   - 通过 `AIUIHost` 的 `renderers` 参数挂载 `OpenUIRenderer`
+   - README 称其对照的 OpenUI Lang 1.0 conformance suites 原样 vendored 在 `stream_chat_flutter_ai_openui_conformance`
+
+**版本冲突边界**:
+
+⚠️ **不要同时接两套 A2UI 渲染器**:
+- 官方 `a2ui_flutter` 0.6.0 要求 `a2ui_core: ^0.10.0`
+- Stream 的 `stream_chat_flutter_ai_a2ui` 0.3.0 约束 `a2ui_core: ">=0.5.0 <0.8.0"`
+- 两者的 `a2ui_core` 版本区间不重叠(`^0.10.0` vs `>=0.5.0 <0.8.0`),同一 App 里同时依赖两者预计无法解析
+- **建议**:在选型时用 `flutter pub get` 实际验证是否冲突;若冲突,需在官方 a2ui_flutter 适配器与 Stream 渲染器之间二选一
+
+**OpenUI 生态**:
+
+- **OpenUI 仓库**:https://github.com/thesysdev/openui (MIT)
+- **一方运行时**:React、Vue、Svelte、Angular、SwiftUI、Jetpack Compose(README 列出)
+- **Flutter 侧**:没有 OpenUI 官方 Flutter 包,当前依赖第三方 Stream 的 `stream_chat_flutter_ai_openui`
+- ⚠️ OpenUI 仓库里有实验性的 `@openuidev/a2ui`(A2UI v1.0 信封不变,组件列表改用 OpenUI Lang 语句),是 TypeScript,不要写成 Flutter 可用
+
+**决策表:生成式 UI 渲染器选型**
+
+| 需求 | 推荐渲染器 | 归属与注意 |
+|------|----------|-----------|
+| 官方 A2UI 适配器(不绑定 Stream) | a2ui_flutter 0.6.0 | Flutter 官方 / 需自备会话壳 |
+| 已用 Stream 会话壳 + 渲染 A2UI | stream_chat_flutter_ai_a2ui 0.3.0 | Stream 第三方包 / 绑定 Stream 设计体系 / a2ui_core 版本区间需验证 |
+| Agent 输出 OpenUI Lang | stream_chat_flutter_ai_openui 0.3.0 | Stream 第三方包 / 绑定 Stream 设计体系 / OpenUI 没有官方 Flutter 运行时 |
+| 需要跨端(SwiftUI、Compose)一方运行时 | OpenUI Lang + 各端官方运行时(Flutter 除外) | Flutter 侧依赖 Stream 第三方包,其它端有 OpenUI 官方运行时 |
+
+**适合场景**:
+
+- **用官方 a2ui_flutter**:需要官方维护、不绑定 Stream 设计体系、自备会话壳
+- **用 Stream A2UI 渲染器**:已采用 Stream 会话壳(`stream_chat_flutter_ai`)、愿意绑定 Stream 设计体系
+- **用 Stream OpenUI 渲染器**:Agent 后端输出 OpenUI Lang、已采用 Stream 会话壳、跨端其它端用 OpenUI 官方运行时
+- **不用 Stream 渲染器**:不愿绑定 Stream 设计体系、a2ui_core 版本冲突无法解决
+
+**注意**:
+
+- 若选用 Stream 渲染器,必须标明「Stream 公司的第三方包,非 Flutter 团队官方」
+- 选型前先用 `flutter pub get` 验证 a2ui_core 版本是否冲突
+- OpenUI 在 Flutter 侧的成熟度取决于 Stream 包的维护,不等同于其它端官方运行时的成熟度
+
+---
+
+### 6. AG-UI(Agent 事件协议,可选)
 
 **官方文档**:https://docs.ag-ui.com/ (若写入,以当前文档为准)
 
@@ -298,7 +372,7 @@ LlmChatView(
 
 ---
 
-### 6. CopilotKit Flutter SDK(Very Good Ventures,基于 AG-UI 的 Agent 客户端)
+### 7. CopilotKit Flutter SDK(Very Good Ventures,基于 AG-UI 的 Agent 客户端)
 
 **官方文档**:
 - https://pub.dev/packages/copilotkit_flutter (版本 0.1.0,核对日期 2026-12-08)
@@ -471,6 +545,8 @@ LlmChatView(
 - **模型能力**:能否流式生成、函数调用、多模态 ← 技术能力
 - **Agent 能力**:能否调工具、改数据、推进流程 ← 架构设计
 - **默认权限与审批**:哪些工具默认需人确认 ← **产品策略,不是能力缺陷**
+- **生成式 UI 能力**:表单、按钮、查询/变更仍是产品策略问题 ← 技术上可实现,但登录/支付/正式下单必须回正式 App 由人确认
+- **渲染层默认安全策略**:如 Flutter AI Toolkit 1.1.0 起默认不渲染 Markdown 图片(防止不可信 LLM 输出触发自动外网请求或读取本地文件,需通过 `LlmMessageStyle.imageBuilder` 显式开启)← **默认行为不等于能力缺失**
 - **计费**:配额/账单 ← 商业模式,与能力无关
 
 **示例**:
@@ -480,9 +556,11 @@ LlmChatView(
 | 查询天气 | ✅ 能(调 API) | 自动执行 | 低风险,只读 |
 | 推荐酒店 | ✅ 能(调搜索 API) | 自动执行 | 低风险,只读 |
 | 修改行程草案 | ✅ 能(写草稿) | 自动执行,最终需人确认 | 中风险,可撤销 |
+| GenUI 表单/按钮/查询 | ✅ 能(A2UI 渲染) | 低/中风险可用,高风险回正式 App | 技术可实现,策略决定边界 |
 | 预订酒店 | ✅ 能(调预订 API) | **必须人确认,回正式 App** | 高风险,不可逆 |
 | 发起支付 | ✅ 能(调支付 API) | **必须人确认,回正式 App** | 高风险,涉及资金 |
 | 登录授权 | ✅ 能(OAuth 流程) | **必须人确认,回正式 App** | 高风险,账户安全 |
+| Markdown 图片渲染 | ✅ 能(imageBuilder 开启) | 默认禁用,需显式开启 | 防止不可信输出触发外网请求 |
 
 **写法**:
 
@@ -812,9 +890,10 @@ Flutter AI Toolkit(会话壳)
 
 2. **A2UI 1.0**:
    - [ ] 访问 https://pub.dev/packages/a2ui_flutter
-   - [ ] 确认当前版本(本文核对为 0.5.0)
+   - [ ] 确认当前版本(本文核对为 0.6.0)
    - [ ] 确认 `MessageProcessor` + `basicCatalog()` API
    - [ ] 确认 `callAgentFunction` 可用性
+   - [ ] 若需 Stream 渲染器,验证 a2ui_core 版本是否冲突
 
 3. **Stream AI 组件**(若选用):
    - [ ] 访问 https://pub.dev/packages/stream_chat_flutter_ai
@@ -1181,6 +1260,15 @@ Flutter AI Toolkit(会话壳)
 - pub.dev:https://pub.dev/packages/a2ui_flutter (版本 0.6.0,0.6.0 要求 a2ui_core ^0.10.0)
 - pub.dev:https://pub.dev/packages/a2ui_core (版本 0.10.0)
 - pub.dev:https://pub.dev/packages/a2ui_agent (版本 0.6.0)
+
+**Stream 生成式 UI 渲染器**(第三方):
+
+- pub.dev:https://pub.dev/packages/stream_chat_flutter_ai_a2ui (版本 0.3.0,绑定 Stream 会话壳)
+- pub.dev:https://pub.dev/packages/stream_chat_flutter_ai_openui (版本 0.3.0,绑定 Stream 会话壳)
+
+**OpenUI**:
+
+- OpenUI 仓库:https://github.com/thesysdev/openui (MIT,无官方 Flutter 运行时)
 
 **CopilotKit Flutter SDK**(第三方,Very Good Ventures):
 

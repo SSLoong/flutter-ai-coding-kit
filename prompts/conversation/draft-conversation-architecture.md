@@ -33,11 +33,17 @@
 **会话壳选择**:[自研 / Flutter AI Toolkit / Stream / CopilotKit Flutter / 其它]
 
 **GenUI 场景**:
-| 场景 | GenUI / 确定性 UI | 理由 |
-|------|-----------------|------|
-| [场景 1] | [选择] | [理由] |
-| [场景 2] | [选择] | [理由] |
-| ... | ... | ... |
+| 场景 | GenUI / 确定性 UI | 渲染器选择 | 理由 |
+|------|-----------------|-----------|------|
+| [场景 1] | [选择] | [官方 a2ui_flutter / Stream 渲染器 / 无] | [理由] |
+| [场景 2] | [选择] | [官方 a2ui_flutter / Stream 渲染器 / 无] | [理由] |
+| ... | ... | ... | ... |
+
+**GenUI 渲染器决策**:
+- 协议选择:[A2UI JSON / OpenUI Lang / 无]
+- Flutter 渲染器:[官方 a2ui_flutter 0.6.0 / Stream stream_chat_flutter_ai_a2ui 0.3.0 / Stream stream_chat_flutter_ai_openui 0.3.0]
+- 是否绑定 Stream 会话壳:[是/否]
+- a2ui_core 版本验证结果:[若同时用官方与 Stream A2UI,需验证是否冲突]
 
 **高风险操作**:
 - [ ] 登录

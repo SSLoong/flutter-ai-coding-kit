@@ -445,22 +445,145 @@ LlmChatView(
 
 ---
 
+### 8. MCP 与 MCP Apps:工具协议与外部宿主 HTML,不是 Flutter 会话壳
+
+**官方文档**:
+- MCP 核心协议:https://modelcontextprotocol.io/
+- MCP Apps 扩展:https://modelcontextprotocol.io/extensions/apps/overview
+- MCP Apps 博客:https://blog.modelcontextprotocol.io/posts/2026-01-26-mcp-apps/ (2026-01-26,核对日期 2026-12-10)
+
+**关键定位**:
+
+- **MCP(Model Context Protocol)**:Agent ↔ Tools & Data 的工具协议
+- **MCP Apps**:MCP 的官方扩展,让服务器返回交互式 HTML 界面,在 MCP 宿主(如 Claude Desktop)的对话里渲染
+- ⚠️ **不是 Flutter 聊天框架**,也不是 A2UI 渲染器
+- ⚠️ 解决的是「界面出现在别人的 MCP 宿主里」或「在自己的 A2UI web surface 里嵌第三方 HTML」
+
+**三层协议边界(来自 AG-UI 官方文档 https://docs.ag-ui.com/)**:
+
+AG-UI 官方概述把协议分成三层:
+- **Agent ↔ User Interaction**:AG-UI
+- **Agent ↔ Tools & Data**:MCP
+- **Agent ↔ Agent**:A2A
+
+同一页明确写:
+- **A2UI** 是 generative UI specification,让 agent 交付 UI widgets
+- **AG-UI** 是 Agent↔User Interaction protocol,连接 agentic frontend 与 agentic backend
+- 两者可组合
+
+**A2UI 与 MCP 的关系(来自 A2UI 官方文档 https://a2ui.org/concepts/overview/)**:
+
+- A2UI 是生成式 UI 描述,客户端用自己的原生组件渲染 surface
+- 传输可以是 AG-UI、A2A、MCP 或 WebSockets
+- 因此「MCP 当传输」≠「MCP Apps 当界面」
+
+**MCP Apps 是什么**:
+
+- MCP 的第一个官方扩展(2026-01-26 博客)
+- 让服务器返回交互式 HTML 界面,在 MCP 宿主的对话里渲染
+- Web 宿主通常放在沙箱 iframe
+- 工具描述用 `_meta.ui.resourceUri` 指向 `ui://` 资源
+
+**支持的客户端宿主(2026-01-26 博客)**:
+
+- Claude(web 与 desktop)
+- Goose
+- Visual Studio Code Insiders
+- ChatGPT
+
+**先行项目**:
+
+- MCP-UI
+- OpenAI Apps SDK
+- ⚠️ 不要把 MCP-UI 写成 Flutter 官方包
+
+**A2UI 官方的四种 MCP 集成(https://a2ui.org/guides/mcp-overview/)**:
+
+按「谁拥有外层宿主」和「MCP 服务器返回什么」选:
+
+1. **从 A2UI 输入/按钮调用无界面 MCP 工具**:
+   - 外层宿主:自己的 A2UI web app
+   - 服务器输出:JSON 或纯文本
+
+2. **工具返回可复用 A2UI 布局**:
+   - 外层宿主:自己的 A2UI web app
+   - 输出:`a2ui://` 模板(application/a2ui+json)
+
+3. **在 A2UI surface 里嵌入第三方交互 HTML**:
+   - 外层宿主:自己的 A2UI web app
+   - 输出:`ui://` HTML(text/html;profile=mcp-app)
+   - 指南:https://a2ui.org/guides/mcp-apps-in-a2ui/
+   - 该页的接入步骤写的是 Lit、React 或 Angular,组件是 `McpApp`,包是 `@a2ui/catalog-mcp`
+
+4. **在 Claude Desktop、Cursor 或 VS Code 里显示 A2UI**:
+   - 外层宿主:外部 MCP Apps 宿主
+   - 输出:内含 A2UI 渲染器的 `ui://` HTML bundle
+   - 指南:https://a2ui.org/guides/a2ui-in-mcp-apps/
+
+**Flutter 侧边界**:
+
+- **a2ui_flutter 当前版本 0.6.0**
+- basic catalog 列出的组件(https://pub.dev/packages/a2ui_flutter):
+  - Layout: Row, Column, List, Card, Tabs, Modal, Divider
+  - Content: Text, Image, Icon, Video, AudioPlayer
+  - Input: Button, TextField, CheckBox, ChoicePicker, Slider, DateTimeInput
+- ⚠️ **该 pub 页没有 `McpApp`、`WebView`、`iframe`**
+- ⚠️ **不要写 a2ui_flutter 已支持嵌入 MCP Apps**
+- 若提到社区包 `flutter_genui_mcp`(pub.dev,发布者 tealkit.dev),必须标明第三方、非 Flutter 团队官方,且不要把它写成 MCP Apps 官方扩展
+- 更稳妥做法:**不推荐它,只写「Flutter 侧是否能嵌 MCP Apps,以 a2ui_flutter 官方文档为准;当前 0.6.0 basic catalog 未列出 McpApp」**
+
+**选型结论(技术负责人可执行)**:
+
+✅ **自己的 Flutter 旅行 App 要做对话**:
+- 继续用已有分层:会话壳(自研 / Flutter AI Toolkit / Stream)+ 可选事件协议(AG-UI)+ 可选原生 GenUI(A2UI)+ 确定性页面
+- MCP Apps 解决的是「界面出现在别人的 MCP 宿主里」或「在自己的 A2UI web surface 里嵌第三方 HTML」
+- **它不是 Flutter 客户端会话壳的替代选项**
+
+✅ **产品要出现在 Claude / ChatGPT / VS Code**:
+- 这是分发到外部宿主的问题,单独决策
+- **不要因此替换 App 内会话壳**
+
+✅ **登录、支付、正式下单**:
+- 必须回正式 App 的正式页面,由人确认
+- **不要写「Agent 做不了」** — 区分:模型能力、Agent 能力、默认权限与审批(产品策略)、计费
+
+**不适用场景**:
+
+- ❌ 需要 Flutter 客户端聊天窗口 → MCP Apps 不解决这个(用会话壳)
+- ❌ 需要在 Flutter App 内渲染 Agent 生成的交互界面 → 用 A2UI,不用 MCP Apps
+- ❌ 需要调用后端工具 → MCP 协议本身可以,但不需要 MCP Apps 扩展
+
+**适合场景**:
+
+- ✅ 把你的 Agent 工具分发到 Claude Desktop、ChatGPT、VS Code
+- ✅ 在自己的 A2UI web surface 里嵌入第三方 MCP Apps HTML(需 Web 技术栈)
+- ✅ 开发 MCP 服务器,返回交互式界面给外部宿主
+
+**注意**:
+
+- MCP、MCP Apps、AG-UI、A2UI 是**不同层次**的协议,不要混为一谈
+- Flutter 侧当前(a2ui_flutter 0.6.0)不支持嵌入 MCP Apps,以官方文档为准
+- 若未来官方支持,以 pub.dev 更新为准
+
+---
+
 ## 🗂️ 决策表:何时用什么
 
 ### 场景适用度
 
-| 需求 | 自研会话层 | Flutter AI Toolkit | Stream AI 组件 | CopilotKit Flutter | A2UI GenUI | 确定性页面 | 说明 |
-|------|-----------|-------------------|---------------|-------------------|-----------|-----------|------|
-| 尽快有一个能用的多轮流式聊天窗口 | ⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐ | ⭐ | ⭐ | 官方框架开箱即用 |
-| 深度品牌化、复杂中断/重试/会话同步 | ⭐⭐⭐⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐ | ⭐ | 自研最大控制 |
-| 已有自研 IM 系统 | ⭐⭐⭐⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐ | ⭐ | 集成已有系统 |
-| 展示推理过程、工具调用卡片、工具审批 UI | ⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐ | ⭐ | Stream 开箱最全 |
-| 后端已是 Copilot Runtime,需 AG-UI + 前端工具 | ⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐ | ⭐ | CopilotKit 专长 |
-| 回复必须是随上下文变化的交互界面(对比、筛选) | ⭐⭐ | ⭐⭐ | ⭐⭐ | 需核对 | ⭐⭐⭐⭐⭐ | ⭐ | GenUI 专长 |
-| 固定详情页、设置、列表 | ⭐ | ⭐ | ⭐ | ⭐ | ⭐ | ⭐⭐⭐⭐⭐ | 确定性 UI 首选 |
-| 登录/支付/正式下单 | ⭐ | ⭐ | ⭐ | ⭐ | ⭐ | ⭐⭐⭐⭐⭐ | **必须回正式 App** |
-| 跨端(Flutter + Web + 原生)同一套 Agent UI | ⭐⭐ | ⭐⭐ | ⭐⭐ | 需核对 | ⭐⭐⭐⭐⭐ | ⭐⭐ | A2UI 跨端统一 |
-| 不信任的第三方 Agent | ⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ | GenUI 白名单+沙箱 |
+| 需求 | 自研会话层 | Flutter AI Toolkit | Stream AI 组件 | CopilotKit Flutter | A2UI GenUI | MCP Apps | 确定性页面 | 说明 |
+|------|-----------|-------------------|---------------|-------------------|-----------|----------|-----------|------|
+| 尽快有一个能用的多轮流式聊天窗口 | ⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐ | ⭐ | ⭐ | ⭐ | 官方框架开箱即用 |
+| 深度品牌化、复杂中断/重试/会话同步 | ⭐⭐⭐⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐ | ⭐ | ⭐ | 自研最大控制 |
+| 已有自研 IM 系统 | ⭐⭐⭐⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐ | ⭐ | ⭐ | 集成已有系统 |
+| 展示推理过程、工具调用卡片、工具审批 UI | ⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐ | ⭐ | ⭐ | Stream 开箱最全 |
+| 后端已是 Copilot Runtime,需 AG-UI + 前端工具 | ⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐ | ⭐ | ⭐ | CopilotKit 专长 |
+| 回复必须是随上下文变化的交互界面(对比、筛选) | ⭐⭐ | ⭐⭐ | ⭐⭐ | 需核对 | ⭐⭐⭐⭐⭐ | ⭐ | ⭐ | GenUI 专长 |
+| 固定详情页、设置、列表 | ⭐ | ⭐ | ⭐ | ⭐ | ⭐ | ⭐ | ⭐⭐⭐⭐⭐ | 确定性 UI 首选 |
+| 登录/支付/正式下单 | ⭐ | ⭐ | ⭐ | ⭐ | ⭐ | ⭐ | ⭐⭐⭐⭐⭐ | **必须回正式 App** |
+| 跨端(Flutter + Web + 原生)同一套 Agent UI | ⭐⭐ | ⭐⭐ | ⭐⭐ | 需核对 | ⭐⭐⭐⭐⭐ | ⭐⭐ | ⭐⭐ | A2UI 跨端统一 |
+| 不信任的第三方 Agent | ⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐ | ⭐⭐⭐⭐⭐ | GenUI 白名单+沙箱 |
+| 分发到 Claude / ChatGPT / VS Code 宿主 | ⭐ | ⭐ | ⭐ | ⭐ | ⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐ | MCP Apps 专长 |
 
 ### 技术决策树
 
@@ -533,10 +656,12 @@ LlmChatView(
 | 「推荐三家海边酒店」 | 会话壳 → 文本回复 or GenUI 对比卡片 | 若只返回文字推荐,用文本;若返回可交互对比表,用 A2UI |
 | 「这三家酒店有什么区别」 | 会话壳 → A2UI GenUI surface | Agent 生成对比表(价格/评分/设施),用户可点击筛选 |
 | 「查看香格里拉酒店详情」 | 会话壳 → 确定性详情页 | 结构固定,用传统 Flutter Widget,不用 GenUI |
+| 「查看故宫景区详情」 | 会话壳 → 确定性详情页 | 结构固定(介绍/开放时间/门票/交通),用确定性 UI |
 | 「帮我改行程,把明天的景点换成室内」 | 会话壳 → A2UI 可编辑草案 or 确定性编辑页 | Agent 可生成草案,用户确认;或直接跳转编辑页 |
 | 「预订这家酒店」 | 会话壳 → 确定性预订页 → 确定性支付页 | **必须回正式 App**,不要在聊天气泡里完成支付 |
 | 「我要登录」 | 会话壳 → 确定性登录页 | **必须回正式 App**,不要在聊天里输入密码 |
 | 「查看我的订单」 | 会话壳 → 确定性订单列表页 | 固定结构,不用 GenUI |
+| 「把助手分发到 Claude / ChatGPT」 | MCP 服务器 + MCP Apps(若需交互界面) | 外部宿主分发,不替换 App 内会话壳 |
 
 ### 权限与审批边界
 
@@ -1184,6 +1309,42 @@ Flutter AI Toolkit(会话壳)
 
 ---
 
+### 11. MCP / MCP Apps 和 Flutter 客户端会话壳是什么关系?
+
+**关键区分**:
+
+- **MCP**:Agent ↔ Tools & Data 的工具协议
+- **MCP Apps**:MCP 的官方扩展,让服务器返回交互式 HTML,在外部 MCP 宿主(如 Claude Desktop、ChatGPT)里渲染
+- **不是 Flutter 聊天框架的替代选项**
+
+**三层协议(AG-UI 官方文档)**:
+
+- Agent ↔ User Interaction:AG-UI
+- Agent ↔ Tools & Data:MCP
+- Agent ↔ Agent:A2A
+
+**Flutter App 内对话场景**:
+
+- 继续用会话壳(自研 / Flutter AI Toolkit / Stream)+ 可选 AG-UI 事件协议 + 可选 A2UI GenUI
+- MCP 可作为工具调用的传输协议(A2UI 官方 MCP 集成方式 1 和 2)
+- MCP Apps 解决的是「界面出现在别人的 MCP 宿主里」或「在 A2UI web surface 里嵌第三方 HTML」
+
+**Flutter 侧 MCP Apps 支持现状**:
+
+- **a2ui_flutter 0.6.0 basic catalog**:没有 `McpApp`、`WebView`、`iframe`
+- **不要写 a2ui_flutter 已支持嵌入 MCP Apps**
+- 若提到社区包 `flutter_genui_mcp`,必须标明第三方、非官方
+- 更稳妥做法:**以 a2ui_flutter 官方文档为准**
+
+**产品分发场景**:
+
+- 若要把助手分发到 Claude / ChatGPT / VS Code:这是外部宿主分发,单独决策
+- **不要因此替换 App 内会话壳**
+
+见本文 ### 8。
+
+---
+
 ## 📚 最佳实践
 
 ### 1. 先确定性 UI,再 GenUI
@@ -1285,6 +1446,15 @@ Flutter AI Toolkit(会话壳)
 
 - 官方文档:https://docs.ag-ui.com/ (若写入,以当前文档为准)
 
+**MCP / MCP Apps**:
+
+- MCP 核心协议:https://modelcontextprotocol.io/
+- MCP Apps 扩展:https://modelcontextprotocol.io/extensions/apps/overview
+- MCP Apps 博客:https://blog.modelcontextprotocol.io/posts/2026-01-26-mcp-apps/ (2026-01-26)
+- A2UI 的 MCP 集成指南:https://a2ui.org/guides/mcp-overview/
+- 在 A2UI 里嵌入 MCP Apps:https://a2ui.org/guides/mcp-apps-in-a2ui/
+- 在 MCP Apps 里显示 A2UI:https://a2ui.org/guides/a2ui-in-mcp-apps/
+
 ---
 
 ### 本仓库相关工作流
@@ -1312,6 +1482,7 @@ Flutter AI Toolkit(会话壳)
 
 - **审计对话方案**:[prompts/conversation/audit-conversation-approach.md](../prompts/conversation/audit-conversation-approach.md)
 - **起草分层架构**:[prompts/conversation/draft-conversation-architecture.md](../prompts/conversation/draft-conversation-architecture.md)
+- **场景方案边界映射**:[prompts/conversation/map-scenario-boundaries.md](../prompts/conversation/map-scenario-boundaries.md)
 - **审计 GenUI 适用性**:[prompts/genui/audit-genui-fit.md](../prompts/genui/audit-genui-fit.md)
 
 ---

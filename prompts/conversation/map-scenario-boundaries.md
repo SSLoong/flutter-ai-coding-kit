@@ -140,6 +140,7 @@
    - ❌ 不要重复 A2UI 接入步骤(若需要接入指南,链接已有工作流 `workflows/a2ui-flutter-generative-ui.md`)
    - ❌ 不要编造版本号、API、计费
    - ❌ 不要说「Agent 做不了支付」,应说「支付技术上可以调 API,但产品边界要求必须回正式 App 由人确认」
+   - ❌ **不要把已停用的 `package:genui` 列为候选方案**:它已由 `a2ui_flutter`、`a2ui_core`、`a2ui_agent` 替代(官方明确说明,核对日期 2026-12-11)。`genui` 的 `Conversation` 门面不是会话壳。
 
 6. **验证步骤**:
 

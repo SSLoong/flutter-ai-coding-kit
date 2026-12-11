@@ -277,6 +277,29 @@ LlmChatView(
   - **Stream 的 stream_chat_flutter_ai_a2ui 0.3.0**:在 Stream 会话壳内渲染 A2UI,绑定 Stream 设计体系
   - **Stream 的 stream_chat_flutter_ai_openui 0.3.0**:在 Stream 会话壳内渲染 OpenUI Lang
 
+#### 已停用的前身包 `genui`
+
+**重要说明**(核对日期 2026-12-11):
+
+- **`genui` 包已由 `a2ui_flutter`、`a2ui_core`、`a2ui_agent` 三个包替代**。
+- 官方 README 明确写道:"Together they replace the `genui` package."(来源:https://pub.dev/packages/a2ui_flutter 0.6.0)
+- **三个替代包的职责**:
+  - `a2ui_core`:处理 A2UI 消息与 surface 状态
+  - `a2ui_flutter`:渲染 surface 为 Flutter widget
+  - `a2ui_agent`:提示模型写 A2UI 并解析回复(应用内或 Dart 服务端调模型时)
+- **`genui` 的 `Conversation` 门面不是本文所说的「会话壳」选型项**:它是管理 Agent 交互循环的封装,已被新架构替代。
+- **新选型不要把 `genui` 列为候选渲染器或候选会话壳**。
+
+**版本边界**:
+- `genui` 0.10.4(2026-09-29 发布)依赖 `a2ui_core: ^0.1.0`
+- `a2ui_flutter` 0.6.0 依赖 `a2ui_core: ^0.10.0`
+- 两者的 `a2ui_core` 版本不兼容
+
+**存量项目迁移**:
+- 若存量项目仍依赖 `genui`,迁移以官方说明为准。
+- 详见 `workflows/a2ui-flutter-generative-ui.md` 的相关说明,不要在此重复迁移步骤。
+- **迁移只在官方有迁移指南时执行,否则以官网说明为准**。
+
 **重要提示**:
 - ⚠️ 选择协议 ≠ 选择渲染器:同一协议可有多个渲染器实现
 - ⚠️ Stream 的两个渲染器包都是 **Stream 公司的第三方包**,不是 Flutter 团队官方包
@@ -317,10 +340,12 @@ LlmChatView(
 
 | 需求 | 推荐渲染器 | 归属与注意 |
 |------|----------|-----------|
-| 官方 A2UI 适配器(不绑定 Stream) | a2ui_flutter 0.6.0 | Flutter 官方 / 需自备会话壳 |
+| 官方 A2UI 适配器(不绑定 Stream) | a2ui_flutter 0.6.0 | Flutter 官方 / 需自备会话壳 / **不要用已停用的 `genui`** |
 | 已用 Stream 会话壳 + 渲染 A2UI | stream_chat_flutter_ai_a2ui 0.3.0 | Stream 第三方包 / 绑定 Stream 设计体系 / a2ui_core 版本区间需验证 |
 | Agent 输出 OpenUI Lang | stream_chat_flutter_ai_openui 0.3.0 | Stream 第三方包 / 绑定 Stream 设计体系 / OpenUI 没有官方 Flutter 运行时 |
 | 需要跨端(SwiftUI、Compose)一方运行时 | OpenUI Lang + 各端官方运行时(Flutter 除外) | Flutter 侧依赖 Stream 第三方包,其它端有 OpenUI 官方运行时 |
+
+**注意**:候选方案里出现 `package:genui` 时,应改为 `a2ui_flutter`(官方替代包)。`genui` 的 `Conversation` 门面不是会话壳选型项。
 
 **适合场景**:
 
@@ -1421,6 +1446,7 @@ Flutter AI Toolkit(会话壳)
 - pub.dev:https://pub.dev/packages/a2ui_flutter (版本 0.6.0,0.6.0 要求 a2ui_core ^0.10.0)
 - pub.dev:https://pub.dev/packages/a2ui_core (版本 0.10.0)
 - pub.dev:https://pub.dev/packages/a2ui_agent (版本 0.6.0)
+- **已停用前身包**:https://pub.dev/packages/genui (版本 0.10.4,已由 a2ui_flutter、a2ui_core、a2ui_agent 替代,核对日期 2026-12-11)
 
 **Stream 生成式 UI 渲染器**(第三方):
 

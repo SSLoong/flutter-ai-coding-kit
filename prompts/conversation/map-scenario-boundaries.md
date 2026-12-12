@@ -108,7 +108,7 @@
    确认以下协议/技术**不混为一谈**:
    - [ ] MCP:Agent ↔ Tools & Data(工具协议)
    - [ ] MCP Apps:MCP 的官方扩展,返回交互式 HTML,在外部 MCP 宿主里渲染
-   - [ ] AG-UI:Agent ↔ User Interaction(事件协议)
+   - [ ] AG-UI:Agent ↔ User Interaction(事件协议);`ag_ui` 是该协议的 Dart 客户端,不是会话壳
    - [ ] A2UI:生成式 UI 描述,客户端用原生组件渲染
    - [ ] Flutter 会话壳:自研 / Flutter AI Toolkit / Stream / CopilotKit(聊天窗口)
 

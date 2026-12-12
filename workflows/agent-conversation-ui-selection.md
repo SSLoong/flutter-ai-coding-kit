@@ -283,6 +283,7 @@ LlmChatView(
 
 - **`genui` 包已由 `a2ui_flutter`、`a2ui_core`、`a2ui_agent` 三个包替代**。
 - 官方 README 明确写道:"Together they replace the `genui` package."(来源:https://pub.dev/packages/a2ui_flutter 0.6.0)
+- pub.dev 已将该包标记为 **discontinued**,并标注 **replaced by: `a2ui_flutter`**(API:`isDiscontinued: true`,`replacedBy: a2ui_flutter`;核对日期 2026-12-12)。上述「三个包共同替代」的 README 说法与 pub.dev 的 discontinued/`replaced by` 标记并列保留。
 - **三个替代包的职责**:
   - `a2ui_core`:处理 A2UI 消息与 surface 状态
   - `a2ui_flutter`:渲染 surface 为 Flutter widget
@@ -379,10 +380,19 @@ LlmChatView(
 - 两者可组合:AG-UI 传事件,A2UI 渲染界面
 - **CopilotKit Flutter** 是基于 AG-UI 的 Flutter 客户端 SDK 例子,但 AG-UI 本身仍是事件协议,不是 UI 框架
 
-**社区包**:
+**Dart SDK(`ag_ui`,核对日期 2026-12-12)**:
 
-- 若提及(如 `agentivity_ag_ui`),必须标明**第三方包,非官方 SDK**
-- 除非官方文档确认了归属
+- **AG-UI 文档所列 Dart SDK**:官方文档 https://docs.ag-ui.com/sdk/dart/overview 把它作为「Dart SDK」介绍;位于官方仓库 `ag-ui-protocol/ag-ui` 的 `sdks/community/dart`,发布者 `community.ag-ui.com`。**不是 Flutter 官方包**。
+- **pub.dev**:https://pub.dev/packages/ag_ui ,最新 **0.3.0**(2026-06-24 发布;此前只有 0.1.0,2025-09-21)。纯 Dart 包,依赖 `http`、`meta`,无 Flutter UI 依赖。
+- **做什么**:类型化事件、SSE 流式、二进制协议、客户端连接 AG-UI 兼容的 Agent 服务。解决的是「Dart/Flutter 客户端如何接收 AG-UI 事件流」,属于**事件协议层**。
+- **不是什么**:不是聊天窗口 UI,不是会话壳,也不是 A2UI。用了 `ag_ui` 仍需要会话壳(自研 / Flutter AI Toolkit / Stream 等)来显示消息。**不要把 `ag_ui` 列为会话壳候选,也不要把它和 A2UI 混为一谈**。
+- **安装版本**:以 pub.dev 当前版本为准。官方文档安装示例写 `ag_ui: ^1.0.0`,但 pub.dev 与仓库 `sdks/community/dart/pubspec.yaml` 当前都是 **0.3.0**,README 安装写 `ag_ui: ^0.3.0`——**不要照抄文档示例里的 `^1.0.0`**。
+- **人机确认**:AG-UI 事件里可以有确认类事件,但登录、支付、正式下单仍必须回正式 App 的正式页面由人确认。不要写成「Agent 不能自主执行」。
+
+**第三方包**(非官方 SDK):
+
+- 若提及 `agentivity_ag_ui`(发布者 `agentivity.io`),必须标明**第三方 Flutter 包**;它自带 chat panel、HIL forms 等 UI,与纯协议客户端 `ag_ui` 不是同一层。
+- 除非官方文档确认了归属,否则不要写成官方 SDK。
 
 **适合场景**:
 
@@ -1232,7 +1242,8 @@ Flutter AI Toolkit(会话壳)
 
 - 不要把 AG-UI 写成 A2UI
 - 不要把 A2UI 写成 AG-UI
-- 社区包(如 `agentivity_ag_ui`)必须标明第三方
+- `ag_ui` 是 AG-UI 事件协议的 Dart 客户端(事件协议层),不是会话壳/聊天 UI;用了仍需会话壳显示消息
+- 第三方包(如 `agentivity_ag_ui`)必须标明第三方,且不要与 `ag_ui` 混为一谈
 
 ---
 
@@ -1249,6 +1260,8 @@ Flutter AI Toolkit(会话壳)
   - Agent 只返回文本或简单 JSON
   - 会话壳(如 Flutter AI Toolkit)已处理事件
   - 不想增加复杂度
+
+**Dart 客户端边界**:若接 AG-UI,可用文档所列 Dart SDK `ag_ui`(事件协议客户端,不是会话壳)。安装版本以 pub.dev 当前版本为准,不要照抄文档示例里的 `^1.0.0`。确认类事件仍不替代正式 App 上的登录/支付/下单确认。
 
 **本文不深入 AG-UI 实现**,若需要,参考官方文档。
 
@@ -1446,7 +1459,7 @@ Flutter AI Toolkit(会话壳)
 - pub.dev:https://pub.dev/packages/a2ui_flutter (版本 0.6.0,0.6.0 要求 a2ui_core ^0.10.0)
 - pub.dev:https://pub.dev/packages/a2ui_core (版本 0.10.0)
 - pub.dev:https://pub.dev/packages/a2ui_agent (版本 0.6.0)
-- **已停用前身包**:https://pub.dev/packages/genui (版本 0.10.4,已由 a2ui_flutter、a2ui_core、a2ui_agent 替代,核对日期 2026-12-11)
+- **已停用前身包**:https://pub.dev/packages/genui (版本 0.10.4;pub.dev 已标 discontinued / replaced by a2ui_flutter,核对日期 2026-12-12;README 亦称由 a2ui_flutter、a2ui_core、a2ui_agent 共同替代)
 
 **Stream 生成式 UI 渲染器**(第三方):
 
@@ -1471,6 +1484,8 @@ Flutter AI Toolkit(会话壳)
 **AG-UI**(若需要):
 
 - 官方文档:https://docs.ag-ui.com/ (若写入,以当前文档为准)
+- Dart SDK 文档:https://docs.ag-ui.com/sdk/dart/overview (`ag_ui`;安装版本以 pub.dev 为准,核对日期 2026-12-12)
+- pub.dev:`ag_ui` https://pub.dev/packages/ag_ui (0.3.0;事件协议客户端,非会话壳)
 
 **MCP / MCP Apps**:
 

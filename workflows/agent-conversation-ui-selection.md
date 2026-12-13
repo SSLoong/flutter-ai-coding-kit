@@ -729,6 +729,29 @@ AG-UI 官方概述把协议分成三层:
 - ❌ 不要写「Agent 做不了支付」(技术上能,策略上不让)
 - ❌ 不要写「可配置为在对话里自动执行」(产品边界不允许在会话内完成正式下单)
 
+### 许可证与计费边界（选型时单独核对）
+
+**第四个维度**:许可证与计费独立于模型能力、Agent 能力、默认权限与审批。许可证限制不等于「Agent 不能自主执行」。登录、支付、正式下单仍必须回正式 App 由人确认。
+
+| 方案 | 客户端包许可证 | 是否绑定厂商服务/托管 | 计费落在哪一层 | 来源 |
+|------|--------------|---------------------|--------------|------|
+| 自研会话层 | 取决于自研代码 | 不绑定特定厂商会话壳 | 模型调用计费取决于所选模型/后端 | 选型结论,非单一包 |
+| Flutter AI Toolkit(`flutter_ai_toolkit` 1.2.0) | BSD-3-Clause | 默认对接 Firebase AI Logic / Gemini;可换 LLM provider | Firebase AI Logic 本身免费;是否需 Blaze 取决于所选 Gemini API 提供方与功能;Gemini Developer API 有 free tier 与 paid tiers。若从客户端直接调 Gemini API,勿把 `firebase_options.dart` 提交到公开仓库(否则可能被他人消耗配额并产生计费) | [pub.dev license](https://pub.dev/packages/flutter_ai_toolkit/license);[AI Toolkit 文档](https://docs.flutter.dev/ai/ai-toolkit);[Firebase AI Logic pricing](https://firebase.google.com/docs/ai-logic/pricing) |
+| Stream `stream_chat_flutter_ai` 0.3.0 | SOURCE CODE LICENSE AGREEMENT(专有许可,非 MIT/BSD/Apache)。许可证正文要求使用者是 Stream 的现有客户,且不是竞争对手;并限制把源码用于竞争性产品等。依赖 `stream_core_flutter`、渲染器包 `stream_chat_flutter_ai_a2ui` / `stream_chat_flutter_ai_openui` 的许可证页同为 SOURCE CODE LICENSE AGREEMENT(`openui` 包另注明 OpenUI 本身是 MIT,派生部分见 THIRD_PARTY_NOTICES) | 包文档称组件可不依赖 Stream 后端;许可证条款与后端依赖是两件事,商用前请法务/负责人核对许可证原文 | 若接入 Stream Chat / Stream 其它托管服务,计费在 Stream 服务层;勿把专有许可写成「Agent 能力不足」 | [包页 License 段](https://pub.dev/packages/stream_chat_flutter_ai);[license 正文](https://pub.dev/packages/stream_chat_flutter_ai/license);[stream_core_flutter/license](https://pub.dev/packages/stream_core_flutter/license);[a2ui/license](https://pub.dev/packages/stream_chat_flutter_ai_a2ui/license);[openui 包页](https://pub.dev/packages/stream_chat_flutter_ai_openui) |
+| CopilotKit Flutter(`copilotkit_flutter` / `copilotkit` 0.1.0) | MIT | 客户端 SDK 连接 Copilot Runtime;托管平台(CopilotKit Intelligence)是另一层 | 区分客户端 SDK 许可证与托管平台计费。[pricing](https://www.copilotkit.ai/pricing) 与 [plans 文档](https://docs.copilotkit.ai/intelligence/plans) 对 Automatic Learning 等描述不一致,以签约/当前文档为准,需单独核对。不要把托管平台计费写成 Flutter SDK 的能力差异 | [copilotkit_flutter/license](https://pub.dev/packages/copilotkit_flutter/license);[copilotkit/license](https://pub.dev/packages/copilotkit/license);[pricing](https://www.copilotkit.ai/pricing);[plans](https://docs.copilotkit.ai/intelligence/plans) |
+| `a2ui_flutter` 0.6.0 | Apache-2.0(主许可证);pub.dev 另标 MIT(许可证正文含 `eval/bin/transcrypt` 的 MIT 段) | 协议/渲染器层,不绑定特定会话托管 | 无独立厂商会话托管计费;模型与后端计费另算 | [pub.dev license](https://pub.dev/packages/a2ui_flutter/license) |
+| `ag_ui` 0.3.0 | MIT | 事件协议客户端,非会话壳/托管 | 无独立会话托管计费;模型与后端计费另算 | [pub.dev license](https://pub.dev/packages/ag_ui/license) |
+| OpenUI | MIT | 协议侧;Flutter 侧无官方运行时,当前依赖 Stream 第三方渲染器 | 协议本身无托管计费;若用 Stream 渲染器,另核 Stream 许可证与服务计费 | [OpenUI 仓库](https://github.com/thesysdev/openui)(与本文既有表述一致) |
+
+**写法**:
+
+- ✅ 「许可证与计费是选型时单独核对的维度,不等于模型/Agent 做不了某事」
+- ✅ 「Stream 许可证正文要求现有客户身份;包文档称可不依赖 Stream 后端——两者分开写,商用前核对原文」
+- ✅ 「CopilotKit 客户端 SDK 是 MIT;托管平台计费另核,且两处官方页面描述不一致时以签约/当前文档为准」
+- ❌ 不要写具体单价
+- ❌ 不要对专有许可下「不能用」等法律结论
+- ❌ 不要把许可证或计费差异写成能力差异
+
 ---
 
 ## 🚀 完整流程
@@ -1495,6 +1518,25 @@ Flutter AI Toolkit(会话壳)
 - A2UI 的 MCP 集成指南:https://a2ui.org/guides/mcp-overview/
 - 在 A2UI 里嵌入 MCP Apps:https://a2ui.org/guides/mcp-apps-in-a2ui/
 - 在 MCP Apps 里显示 A2UI:https://a2ui.org/guides/a2ui-in-mcp-apps/
+
+### 许可证与计费来源(已核对,2026-12-13)
+
+- Flutter AI Toolkit 许可证:https://pub.dev/packages/flutter_ai_toolkit/license (BSD-3-Clause)
+- Flutter AI Toolkit 文档(`firebase_options.dart` 安全提醒):https://docs.flutter.dev/ai/ai-toolkit
+- Firebase AI Logic pricing:https://firebase.google.com/docs/ai-logic/pricing
+- Stream `stream_chat_flutter_ai` 包页 License 段:https://pub.dev/packages/stream_chat_flutter_ai
+- Stream `stream_chat_flutter_ai` 许可证正文:https://pub.dev/packages/stream_chat_flutter_ai/license
+- Stream `stream_core_flutter` 许可证:https://pub.dev/packages/stream_core_flutter/license
+- Stream `stream_chat_flutter_ai_a2ui` 许可证:https://pub.dev/packages/stream_chat_flutter_ai_a2ui/license
+- Stream `stream_chat_flutter_ai_openui` 包页(含 OpenUI MIT / THIRD_PARTY_NOTICES 说明):https://pub.dev/packages/stream_chat_flutter_ai_openui
+- Stream `stream_chat_flutter_ai_openui` 许可证正文:https://pub.dev/packages/stream_chat_flutter_ai_openui/license
+- CopilotKit Flutter 许可证:https://pub.dev/packages/copilotkit_flutter/license (MIT)
+- CopilotKit 核心包许可证:https://pub.dev/packages/copilotkit/license (MIT)
+- CopilotKit pricing:https://www.copilotkit.ai/pricing
+- CopilotKit Intelligence plans:https://docs.copilotkit.ai/intelligence/plans
+- `a2ui_flutter` 许可证:https://pub.dev/packages/a2ui_flutter/license (Apache-2.0, MIT)
+- `ag_ui` 许可证:https://pub.dev/packages/ag_ui/license (MIT)
+- OpenUI 仓库:https://github.com/thesysdev/openui (MIT)
 
 ---
 

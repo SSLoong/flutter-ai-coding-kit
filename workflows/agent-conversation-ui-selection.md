@@ -754,6 +754,37 @@ AG-UI 官方概述把协议分成三层:
 
 ---
 
+### 停止生成与取消订阅边界(选型时单独核对)
+
+会话壳定义里常写「中断/停止」,选型时要单独核对:**点停止后客户端停了什么**,以及**后端是否真的停止生成**。这与 MCP Apps 分发、GenUI 适用性、AG-UI 事件协议、许可证与计费是不同维度的问题。
+
+**先区分三件容易混淆的事**:
+
+1. **用户点「停止」**:停止当前这一轮回复的生成/显示。
+2. **AG-UI / 工具审批里的 interrupt**:Agent 停下来等人给输入或批准,之后恢复,不是用户主动取消。
+3. **登录、支付、正式下单**:必须回正式 App 的正式页面由人确认。这是产品策略与默认权限/审批,不要写成「Agent 不能自主执行」。
+
+也不要把「客户端停止显示」写成「模型或后端一定停止计费/停止生成」。
+
+**对照表**(核对日期 2026-12-14;未核对到的写「以官方文档为准 / 需自行实现」):
+
+| 方案 | 停止入口 | 停止后客户端做什么 | 是否通知后端/中止连接 | 依据链接 |
+|------|---------|------------------|---------------------|---------|
+| 自研会话层 | 自行实现停止按钮 | 取消流订阅;保留已显示内容由自己定 | 是否通知后端由自己实现 | 需自行实现 |
+| Flutter AI Toolkit(`flutter_ai_toolkit` 1.2.0) | `LlmChatView` 的 `onCancelCallback` / `cancelMessage` | `_onCancelMessage` 调用 `_pendingPromptResponse?.cancel()`;`cancel()` 取消的是对响应流的 `StreamSubscription` | 工具包文档没有说明会向后端发送停止请求;后端是否停止生成取决于 provider/后端实现,需自行核对。**不要写「AI Toolkit 会让模型停止」** | [llm_response.dart](https://github.com/flutter/ai/blob/main/lib/src/views/llm_chat_view/llm_response.dart);[onCancelCallback](https://pub.dev/documentation/flutter_ai_toolkit/latest/flutter_ai_toolkit/LlmChatView/onCancelCallback.html)(默认弹出带取消文案的 snackbar) |
+| Stream `stream_chat_flutter_ai` 0.3.0(第三方,非 Flutter 团队官方) | `ChatComposer` 发送按钮在流式输出时变成停止按钮;`onStopPressed` | 停止动作交给宿主/后端回调;文档写「Stopping keeps what the reply had written so far; stopping before it starts keeps the person's message.」;`StreamingMessageView` 打字机可能落后于后端,建议用 `onFinished` 判断文字是否完全显示后再把停止按钮换回发送 | 示例 `() => myBackend.stopGenerating()`;`AIConversationTransport` 要求实现 `stop` 来停止 agent;若接入 Stream Chat,示例用 `channel.stopAIResponse()` | https://pub.dev/packages/stream_chat_flutter_ai |
+| AG-UI Dart SDK `ag_ui` 0.3.0(事件协议客户端,不是会话壳) | `runAgent` 等接受 `cancelToken`;`cancelRun(runId)` | `CancelToken.cancel()` 停止向你的流投递事件;`cancelRun` 取消对应请求 token 并关闭活动流 | **不会中止底层 HTTP socket**,连接要等服务端关闭或系统空闲超时才释放;若需要真正中止连接,需为每次请求提供自定义 `IOClient` | https://pub.dev/packages/ag_ui ;[cancelRun](https://pub.dev/documentation/ag_ui/latest/ag_ui/AgUiClient/cancelRun.html) |
+| CopilotKit Flutter / `copilotkit` 0.1.0 | 运行与停止分别 POST 到 `agent/.../run` 与 `agent/.../stop/...` | Web 上 stopping a run aborts the request;等待人工回答的工具调用期间,Stopping the agent answers the call as cancelled,所以 stop 会结束该轮 | Web 上会 abort request。**移动端连接中止行为以官方文档为准**,不要推断与 Web 完全相同 | https://pub.dev/packages/copilotkit |
+| A2UI / `a2ui_flutter` | 不适用 | 渲染层,停止生成不属于它的职责 | 不适用 | 本文不重复 A2UI 接入步骤;见 `a2ui-flutter-generative-ui.md` |
+
+**选型结论**(技术负责人可执行):
+
+1. 选会话壳时,把「停止按钮是否存在」和「停止后后端是否真的停止生成」分开验收。
+2. 用 `ag_ui` 自己接事件流时,取消投递不等于断开连接;需要停止后端时要单独设计。
+3. 旅行场景示例:用户在行程草案生成中点停止,应保留已生成的草案文本并允许继续编辑;正式提交、登录、支付仍回正式页面由人确认。
+
+---
+
 ## 🚀 完整流程
 
 下面用「旅行 App 要加 AI 对话功能,需要对话、推荐、对比、详情、预订」贯穿全流程。
@@ -1133,6 +1164,7 @@ Flutter AI Toolkit(会话壳)
 - [ ] Agent 能流式回复文本
 - [ ] 历史消息正确显示
 - [ ] 附件(图片/文件)能上传
+- [ ] 点停止后,客户端停止显示,并核对后端是否停止生成(按上表)
 
 **GenUI surface**(若使用):
 
@@ -1537,6 +1569,15 @@ Flutter AI Toolkit(会话壳)
 - `a2ui_flutter` 许可证:https://pub.dev/packages/a2ui_flutter/license (Apache-2.0, MIT)
 - `ag_ui` 许可证:https://pub.dev/packages/ag_ui/license (MIT)
 - OpenUI 仓库:https://github.com/thesysdev/openui (MIT)
+
+**停止与取消来源**(已核对,2026-12-14):
+
+- Flutter AI Toolkit `llm_response.dart`:`https://github.com/flutter/ai/blob/main/lib/src/views/llm_chat_view/llm_response.dart`
+- Flutter AI Toolkit `onCancelCallback`:`https://pub.dev/documentation/flutter_ai_toolkit/latest/flutter_ai_toolkit/LlmChatView/onCancelCallback.html`
+- Stream `stream_chat_flutter_ai`:`https://pub.dev/packages/stream_chat_flutter_ai`
+- AG-UI Dart SDK `ag_ui`:`https://pub.dev/packages/ag_ui`
+- AG-UI `cancelRun`:`https://pub.dev/documentation/ag_ui/latest/ag_ui/AgUiClient/cancelRun.html`
+- CopilotKit / `copilotkit`:`https://pub.dev/packages/copilotkit`
 
 ---
 

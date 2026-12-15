@@ -277,6 +277,30 @@ LlmChatView(
   - **Stream 的 stream_chat_flutter_ai_a2ui 0.3.0**:在 Stream 会话壳内渲染 A2UI,绑定 Stream 设计体系
   - **Stream 的 stream_chat_flutter_ai_openui 0.3.0**:在 Stream 会话壳内渲染 OpenUI Lang
 
+#### 已停用的前身包 `genui`
+
+**重要说明**(核对日期 2026-12-11):
+
+- **`genui` 包已由 `a2ui_flutter`、`a2ui_core`、`a2ui_agent` 三个包替代**。
+- 官方 README 明确写道:"Together they replace the `genui` package."(来源:https://pub.dev/packages/a2ui_flutter 0.6.0)
+- pub.dev 已将该包标记为 **discontinued**,并标注 **replaced by: `a2ui_flutter`**(API:`isDiscontinued: true`,`replacedBy: a2ui_flutter`;核对日期 2026-12-12)。上述「三个包共同替代」的 README 说法与 pub.dev 的 discontinued/`replaced by` 标记并列保留。
+- **三个替代包的职责**:
+  - `a2ui_core`:处理 A2UI 消息与 surface 状态
+  - `a2ui_flutter`:渲染 surface 为 Flutter widget
+  - `a2ui_agent`:提示模型写 A2UI 并解析回复(应用内或 Dart 服务端调模型时)
+- **`genui` 的 `Conversation` 门面不是本文所说的「会话壳」选型项**:它是管理 Agent 交互循环的封装,已被新架构替代。
+- **新选型不要把 `genui` 列为候选渲染器或候选会话壳**。
+
+**版本边界**:
+- `genui` 0.10.4(2026-09-29 发布)依赖 `a2ui_core: ^0.1.0`
+- `a2ui_flutter` 0.6.0 依赖 `a2ui_core: ^0.10.0`
+- 两者的 `a2ui_core` 版本不兼容
+
+**存量项目迁移**:
+- 若存量项目仍依赖 `genui`,迁移以官方说明为准。
+- 详见 `workflows/a2ui-flutter-generative-ui.md` 的相关说明,不要在此重复迁移步骤。
+- **迁移只在官方有迁移指南时执行,否则以官网说明为准**。
+
 **重要提示**:
 - ⚠️ 选择协议 ≠ 选择渲染器:同一协议可有多个渲染器实现
 - ⚠️ Stream 的两个渲染器包都是 **Stream 公司的第三方包**,不是 Flutter 团队官方包
@@ -317,10 +341,12 @@ LlmChatView(
 
 | 需求 | 推荐渲染器 | 归属与注意 |
 |------|----------|-----------|
-| 官方 A2UI 适配器(不绑定 Stream) | a2ui_flutter 0.6.0 | Flutter 官方 / 需自备会话壳 |
+| 官方 A2UI 适配器(不绑定 Stream) | a2ui_flutter 0.6.0 | Flutter 官方 / 需自备会话壳 / **不要用已停用的 `genui`** |
 | 已用 Stream 会话壳 + 渲染 A2UI | stream_chat_flutter_ai_a2ui 0.3.0 | Stream 第三方包 / 绑定 Stream 设计体系 / a2ui_core 版本区间需验证 |
 | Agent 输出 OpenUI Lang | stream_chat_flutter_ai_openui 0.3.0 | Stream 第三方包 / 绑定 Stream 设计体系 / OpenUI 没有官方 Flutter 运行时 |
 | 需要跨端(SwiftUI、Compose)一方运行时 | OpenUI Lang + 各端官方运行时(Flutter 除外) | Flutter 侧依赖 Stream 第三方包,其它端有 OpenUI 官方运行时 |
+
+**注意**:候选方案里出现 `package:genui` 时,应改为 `a2ui_flutter`(官方替代包)。`genui` 的 `Conversation` 门面不是会话壳选型项。
 
 **适合场景**:
 
@@ -354,10 +380,19 @@ LlmChatView(
 - 两者可组合:AG-UI 传事件,A2UI 渲染界面
 - **CopilotKit Flutter** 是基于 AG-UI 的 Flutter 客户端 SDK 例子,但 AG-UI 本身仍是事件协议,不是 UI 框架
 
-**社区包**:
+**Dart SDK(`ag_ui`,核对日期 2026-12-12)**:
 
-- 若提及(如 `agentivity_ag_ui`),必须标明**第三方包,非官方 SDK**
-- 除非官方文档确认了归属
+- **AG-UI 文档所列 Dart SDK**:官方文档 https://docs.ag-ui.com/sdk/dart/overview 把它作为「Dart SDK」介绍;位于官方仓库 `ag-ui-protocol/ag-ui` 的 `sdks/community/dart`,发布者 `community.ag-ui.com`。**不是 Flutter 官方包**。
+- **pub.dev**:https://pub.dev/packages/ag_ui ,最新 **0.3.0**(2026-06-24 发布;此前只有 0.1.0,2025-09-21)。纯 Dart 包,依赖 `http`、`meta`,无 Flutter UI 依赖。
+- **做什么**:类型化事件、SSE 流式、二进制协议、客户端连接 AG-UI 兼容的 Agent 服务。解决的是「Dart/Flutter 客户端如何接收 AG-UI 事件流」,属于**事件协议层**。
+- **不是什么**:不是聊天窗口 UI,不是会话壳,也不是 A2UI。用了 `ag_ui` 仍需要会话壳(自研 / Flutter AI Toolkit / Stream 等)来显示消息。**不要把 `ag_ui` 列为会话壳候选,也不要把它和 A2UI 混为一谈**。
+- **安装版本**:以 pub.dev 当前版本为准。官方文档安装示例写 `ag_ui: ^1.0.0`,但 pub.dev 与仓库 `sdks/community/dart/pubspec.yaml` 当前都是 **0.3.0**,README 安装写 `ag_ui: ^0.3.0`——**不要照抄文档示例里的 `^1.0.0`**。
+- **人机确认**:AG-UI 事件里可以有确认类事件,但登录、支付、正式下单仍必须回正式 App 的正式页面由人确认。不要写成「Agent 不能自主执行」。
+
+**第三方包**(非官方 SDK):
+
+- 若提及 `agentivity_ag_ui`(发布者 `agentivity.io`),必须标明**第三方 Flutter 包**;它自带 chat panel、HIL forms 等 UI,与纯协议客户端 `ag_ui` 不是同一层。
+- 除非官方文档确认了归属,否则不要写成官方 SDK。
 
 **适合场景**:
 
@@ -445,22 +480,145 @@ LlmChatView(
 
 ---
 
+### 8. MCP 与 MCP Apps:工具协议与外部宿主 HTML,不是 Flutter 会话壳
+
+**官方文档**:
+- MCP 核心协议:https://modelcontextprotocol.io/
+- MCP Apps 扩展:https://modelcontextprotocol.io/extensions/apps/overview
+- MCP Apps 博客:https://blog.modelcontextprotocol.io/posts/2026-01-26-mcp-apps/ (2026-01-26,核对日期 2026-12-10)
+
+**关键定位**:
+
+- **MCP(Model Context Protocol)**:Agent ↔ Tools & Data 的工具协议
+- **MCP Apps**:MCP 的官方扩展,让服务器返回交互式 HTML 界面,在 MCP 宿主(如 Claude Desktop)的对话里渲染
+- ⚠️ **不是 Flutter 聊天框架**,也不是 A2UI 渲染器
+- ⚠️ 解决的是「界面出现在别人的 MCP 宿主里」或「在自己的 A2UI web surface 里嵌第三方 HTML」
+
+**三层协议边界(来自 AG-UI 官方文档 https://docs.ag-ui.com/)**:
+
+AG-UI 官方概述把协议分成三层:
+- **Agent ↔ User Interaction**:AG-UI
+- **Agent ↔ Tools & Data**:MCP
+- **Agent ↔ Agent**:A2A
+
+同一页明确写:
+- **A2UI** 是 generative UI specification,让 agent 交付 UI widgets
+- **AG-UI** 是 Agent↔User Interaction protocol,连接 agentic frontend 与 agentic backend
+- 两者可组合
+
+**A2UI 与 MCP 的关系(来自 A2UI 官方文档 https://a2ui.org/concepts/overview/)**:
+
+- A2UI 是生成式 UI 描述,客户端用自己的原生组件渲染 surface
+- 传输可以是 AG-UI、A2A、MCP 或 WebSockets
+- 因此「MCP 当传输」≠「MCP Apps 当界面」
+
+**MCP Apps 是什么**:
+
+- MCP 的第一个官方扩展(2026-01-26 博客)
+- 让服务器返回交互式 HTML 界面,在 MCP 宿主的对话里渲染
+- Web 宿主通常放在沙箱 iframe
+- 工具描述用 `_meta.ui.resourceUri` 指向 `ui://` 资源
+
+**支持的客户端宿主(2026-01-26 博客)**:
+
+- Claude(web 与 desktop)
+- Goose
+- Visual Studio Code Insiders
+- ChatGPT
+
+**先行项目**:
+
+- MCP-UI
+- OpenAI Apps SDK
+- ⚠️ 不要把 MCP-UI 写成 Flutter 官方包
+
+**A2UI 官方的四种 MCP 集成(https://a2ui.org/guides/mcp-overview/)**:
+
+按「谁拥有外层宿主」和「MCP 服务器返回什么」选:
+
+1. **从 A2UI 输入/按钮调用无界面 MCP 工具**:
+   - 外层宿主:自己的 A2UI web app
+   - 服务器输出:JSON 或纯文本
+
+2. **工具返回可复用 A2UI 布局**:
+   - 外层宿主:自己的 A2UI web app
+   - 输出:`a2ui://` 模板(application/a2ui+json)
+
+3. **在 A2UI surface 里嵌入第三方交互 HTML**:
+   - 外层宿主:自己的 A2UI web app
+   - 输出:`ui://` HTML(text/html;profile=mcp-app)
+   - 指南:https://a2ui.org/guides/mcp-apps-in-a2ui/
+   - 该页的接入步骤写的是 Lit、React 或 Angular,组件是 `McpApp`,包是 `@a2ui/catalog-mcp`
+
+4. **在 Claude Desktop、Cursor 或 VS Code 里显示 A2UI**:
+   - 外层宿主:外部 MCP Apps 宿主
+   - 输出:内含 A2UI 渲染器的 `ui://` HTML bundle
+   - 指南:https://a2ui.org/guides/a2ui-in-mcp-apps/
+
+**Flutter 侧边界**:
+
+- **a2ui_flutter 当前版本 0.6.0**
+- basic catalog 列出的组件(https://pub.dev/packages/a2ui_flutter):
+  - Layout: Row, Column, List, Card, Tabs, Modal, Divider
+  - Content: Text, Image, Icon, Video, AudioPlayer
+  - Input: Button, TextField, CheckBox, ChoicePicker, Slider, DateTimeInput
+- ⚠️ **该 pub 页没有 `McpApp`、`WebView`、`iframe`**
+- ⚠️ **不要写 a2ui_flutter 已支持嵌入 MCP Apps**
+- 若提到社区包 `flutter_genui_mcp`(pub.dev,发布者 tealkit.dev),必须标明第三方、非 Flutter 团队官方,且不要把它写成 MCP Apps 官方扩展
+- 更稳妥做法:**不推荐它,只写「Flutter 侧是否能嵌 MCP Apps,以 a2ui_flutter 官方文档为准;当前 0.6.0 basic catalog 未列出 McpApp」**
+
+**选型结论(技术负责人可执行)**:
+
+✅ **自己的 Flutter 旅行 App 要做对话**:
+- 继续用已有分层:会话壳(自研 / Flutter AI Toolkit / Stream)+ 可选事件协议(AG-UI)+ 可选原生 GenUI(A2UI)+ 确定性页面
+- MCP Apps 解决的是「界面出现在别人的 MCP 宿主里」或「在自己的 A2UI web surface 里嵌第三方 HTML」
+- **它不是 Flutter 客户端会话壳的替代选项**
+
+✅ **产品要出现在 Claude / ChatGPT / VS Code**:
+- 这是分发到外部宿主的问题,单独决策
+- **不要因此替换 App 内会话壳**
+
+✅ **登录、支付、正式下单**:
+- 必须回正式 App 的正式页面,由人确认
+- **不要写「Agent 做不了」** — 区分:模型能力、Agent 能力、默认权限与审批(产品策略)、计费
+
+**不适用场景**:
+
+- ❌ 需要 Flutter 客户端聊天窗口 → MCP Apps 不解决这个(用会话壳)
+- ❌ 需要在 Flutter App 内渲染 Agent 生成的交互界面 → 用 A2UI,不用 MCP Apps
+- ❌ 需要调用后端工具 → MCP 协议本身可以,但不需要 MCP Apps 扩展
+
+**适合场景**:
+
+- ✅ 把你的 Agent 工具分发到 Claude Desktop、ChatGPT、VS Code
+- ✅ 在自己的 A2UI web surface 里嵌入第三方 MCP Apps HTML(需 Web 技术栈)
+- ✅ 开发 MCP 服务器,返回交互式界面给外部宿主
+
+**注意**:
+
+- MCP、MCP Apps、AG-UI、A2UI 是**不同层次**的协议,不要混为一谈
+- Flutter 侧当前(a2ui_flutter 0.6.0)不支持嵌入 MCP Apps,以官方文档为准
+- 若未来官方支持,以 pub.dev 更新为准
+
+---
+
 ## 🗂️ 决策表:何时用什么
 
 ### 场景适用度
 
-| 需求 | 自研会话层 | Flutter AI Toolkit | Stream AI 组件 | CopilotKit Flutter | A2UI GenUI | 确定性页面 | 说明 |
-|------|-----------|-------------------|---------------|-------------------|-----------|-----------|------|
-| 尽快有一个能用的多轮流式聊天窗口 | ⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐ | ⭐ | ⭐ | 官方框架开箱即用 |
-| 深度品牌化、复杂中断/重试/会话同步 | ⭐⭐⭐⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐ | ⭐ | 自研最大控制 |
-| 已有自研 IM 系统 | ⭐⭐⭐⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐ | ⭐ | 集成已有系统 |
-| 展示推理过程、工具调用卡片、工具审批 UI | ⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐ | ⭐ | Stream 开箱最全 |
-| 后端已是 Copilot Runtime,需 AG-UI + 前端工具 | ⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐ | ⭐ | CopilotKit 专长 |
-| 回复必须是随上下文变化的交互界面(对比、筛选) | ⭐⭐ | ⭐⭐ | ⭐⭐ | 需核对 | ⭐⭐⭐⭐⭐ | ⭐ | GenUI 专长 |
-| 固定详情页、设置、列表 | ⭐ | ⭐ | ⭐ | ⭐ | ⭐ | ⭐⭐⭐⭐⭐ | 确定性 UI 首选 |
-| 登录/支付/正式下单 | ⭐ | ⭐ | ⭐ | ⭐ | ⭐ | ⭐⭐⭐⭐⭐ | **必须回正式 App** |
-| 跨端(Flutter + Web + 原生)同一套 Agent UI | ⭐⭐ | ⭐⭐ | ⭐⭐ | 需核对 | ⭐⭐⭐⭐⭐ | ⭐⭐ | A2UI 跨端统一 |
-| 不信任的第三方 Agent | ⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ | GenUI 白名单+沙箱 |
+| 需求 | 自研会话层 | Flutter AI Toolkit | Stream AI 组件 | CopilotKit Flutter | A2UI GenUI | MCP Apps | 确定性页面 | 说明 |
+|------|-----------|-------------------|---------------|-------------------|-----------|----------|-----------|------|
+| 尽快有一个能用的多轮流式聊天窗口 | ⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐ | ⭐ | ⭐ | ⭐ | 官方框架开箱即用 |
+| 深度品牌化、复杂中断/重试/会话同步 | ⭐⭐⭐⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐ | ⭐ | ⭐ | 自研最大控制 |
+| 已有自研 IM 系统 | ⭐⭐⭐⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐ | ⭐ | ⭐ | 集成已有系统 |
+| 展示推理过程、工具调用卡片、工具审批 UI | ⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐ | ⭐ | ⭐ | Stream 开箱最全 |
+| 后端已是 Copilot Runtime,需 AG-UI + 前端工具 | ⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐ | ⭐ | ⭐ | CopilotKit 专长 |
+| 回复必须是随上下文变化的交互界面(对比、筛选) | ⭐⭐ | ⭐⭐ | ⭐⭐ | 需核对 | ⭐⭐⭐⭐⭐ | ⭐ | ⭐ | GenUI 专长 |
+| 固定详情页、设置、列表 | ⭐ | ⭐ | ⭐ | ⭐ | ⭐ | ⭐ | ⭐⭐⭐⭐⭐ | 确定性 UI 首选 |
+| 登录/支付/正式下单 | ⭐ | ⭐ | ⭐ | ⭐ | ⭐ | ⭐ | ⭐⭐⭐⭐⭐ | **必须回正式 App** |
+| 跨端(Flutter + Web + 原生)同一套 Agent UI | ⭐⭐ | ⭐⭐ | ⭐⭐ | 需核对 | ⭐⭐⭐⭐⭐ | ⭐⭐ | ⭐⭐ | A2UI 跨端统一 |
+| 不信任的第三方 Agent | ⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐ | ⭐⭐⭐⭐⭐ | GenUI 白名单+沙箱 |
+| 分发到 Claude / ChatGPT / VS Code 宿主 | ⭐ | ⭐ | ⭐ | ⭐ | ⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐ | MCP Apps 专长 |
 
 ### 技术决策树
 
@@ -533,10 +691,12 @@ LlmChatView(
 | 「推荐三家海边酒店」 | 会话壳 → 文本回复 or GenUI 对比卡片 | 若只返回文字推荐,用文本;若返回可交互对比表,用 A2UI |
 | 「这三家酒店有什么区别」 | 会话壳 → A2UI GenUI surface | Agent 生成对比表(价格/评分/设施),用户可点击筛选 |
 | 「查看香格里拉酒店详情」 | 会话壳 → 确定性详情页 | 结构固定,用传统 Flutter Widget,不用 GenUI |
+| 「查看故宫景区详情」 | 会话壳 → 确定性详情页 | 结构固定(介绍/开放时间/门票/交通),用确定性 UI |
 | 「帮我改行程,把明天的景点换成室内」 | 会话壳 → A2UI 可编辑草案 or 确定性编辑页 | Agent 可生成草案,用户确认;或直接跳转编辑页 |
 | 「预订这家酒店」 | 会话壳 → 确定性预订页 → 确定性支付页 | **必须回正式 App**,不要在聊天气泡里完成支付 |
 | 「我要登录」 | 会话壳 → 确定性登录页 | **必须回正式 App**,不要在聊天里输入密码 |
 | 「查看我的订单」 | 会话壳 → 确定性订单列表页 | 固定结构,不用 GenUI |
+| 「把助手分发到 Claude / ChatGPT」 | MCP 服务器 + MCP Apps(若需交互界面) | 外部宿主分发,不替换 App 内会话壳 |
 
 ### 权限与审批边界
 
@@ -568,6 +728,90 @@ LlmChatView(
 - ✅ 「支付、登录、下单**必须由人确认**,回跳正式页面」
 - ❌ 不要写「Agent 做不了支付」(技术上能,策略上不让)
 - ❌ 不要写「可配置为在对话里自动执行」(产品边界不允许在会话内完成正式下单)
+
+### 许可证与计费边界（选型时单独核对）
+
+**第四个维度**:许可证与计费独立于模型能力、Agent 能力、默认权限与审批。许可证限制不等于「Agent 不能自主执行」。登录、支付、正式下单仍必须回正式 App 由人确认。
+
+| 方案 | 客户端包许可证 | 是否绑定厂商服务/托管 | 计费落在哪一层 | 来源 |
+|------|--------------|---------------------|--------------|------|
+| 自研会话层 | 取决于自研代码 | 不绑定特定厂商会话壳 | 模型调用计费取决于所选模型/后端 | 选型结论,非单一包 |
+| Flutter AI Toolkit(`flutter_ai_toolkit` 1.2.0) | BSD-3-Clause | 默认对接 Firebase AI Logic / Gemini;可换 LLM provider | Firebase AI Logic 本身免费;是否需 Blaze 取决于所选 Gemini API 提供方与功能;Gemini Developer API 有 free tier 与 paid tiers。若从客户端直接调 Gemini API,勿把 `firebase_options.dart` 提交到公开仓库(否则可能被他人消耗配额并产生计费) | [pub.dev license](https://pub.dev/packages/flutter_ai_toolkit/license);[AI Toolkit 文档](https://docs.flutter.dev/ai/ai-toolkit);[Firebase AI Logic pricing](https://firebase.google.com/docs/ai-logic/pricing) |
+| Stream `stream_chat_flutter_ai` 0.3.0 | SOURCE CODE LICENSE AGREEMENT(专有许可,非 MIT/BSD/Apache)。许可证正文要求使用者是 Stream 的现有客户,且不是竞争对手;并限制把源码用于竞争性产品等。依赖 `stream_core_flutter`、渲染器包 `stream_chat_flutter_ai_a2ui` / `stream_chat_flutter_ai_openui` 的许可证页同为 SOURCE CODE LICENSE AGREEMENT(`openui` 包另注明 OpenUI 本身是 MIT,派生部分见 THIRD_PARTY_NOTICES) | 包文档称组件可不依赖 Stream 后端;许可证条款与后端依赖是两件事,商用前请法务/负责人核对许可证原文 | 若接入 Stream Chat / Stream 其它托管服务,计费在 Stream 服务层;勿把专有许可写成「Agent 能力不足」 | [包页 License 段](https://pub.dev/packages/stream_chat_flutter_ai);[license 正文](https://pub.dev/packages/stream_chat_flutter_ai/license);[stream_core_flutter/license](https://pub.dev/packages/stream_core_flutter/license);[a2ui/license](https://pub.dev/packages/stream_chat_flutter_ai_a2ui/license);[openui 包页](https://pub.dev/packages/stream_chat_flutter_ai_openui) |
+| CopilotKit Flutter(`copilotkit_flutter` / `copilotkit` 0.1.0) | MIT | 客户端 SDK 连接 Copilot Runtime;托管平台(CopilotKit Intelligence)是另一层 | 区分客户端 SDK 许可证与托管平台计费。[pricing](https://www.copilotkit.ai/pricing) 与 [plans 文档](https://docs.copilotkit.ai/intelligence/plans) 对 Automatic Learning 等描述不一致,以签约/当前文档为准,需单独核对。不要把托管平台计费写成 Flutter SDK 的能力差异 | [copilotkit_flutter/license](https://pub.dev/packages/copilotkit_flutter/license);[copilotkit/license](https://pub.dev/packages/copilotkit/license);[pricing](https://www.copilotkit.ai/pricing);[plans](https://docs.copilotkit.ai/intelligence/plans) |
+| `a2ui_flutter` 0.6.0 | Apache-2.0(主许可证);pub.dev 另标 MIT(许可证正文含 `eval/bin/transcrypt` 的 MIT 段) | 协议/渲染器层,不绑定特定会话托管 | 无独立厂商会话托管计费;模型与后端计费另算 | [pub.dev license](https://pub.dev/packages/a2ui_flutter/license) |
+| `ag_ui` 0.3.0 | MIT | 事件协议客户端,非会话壳/托管 | 无独立会话托管计费;模型与后端计费另算 | [pub.dev license](https://pub.dev/packages/ag_ui/license) |
+| OpenUI | MIT | 协议侧;Flutter 侧无官方运行时,当前依赖 Stream 第三方渲染器 | 协议本身无托管计费;若用 Stream 渲染器,另核 Stream 许可证与服务计费 | [OpenUI 仓库](https://github.com/thesysdev/openui)(与本文既有表述一致) |
+
+**写法**:
+
+- ✅ 「许可证与计费是选型时单独核对的维度,不等于模型/Agent 做不了某事」
+- ✅ 「Stream 许可证正文要求现有客户身份;包文档称可不依赖 Stream 后端——两者分开写,商用前核对原文」
+- ✅ 「CopilotKit 客户端 SDK 是 MIT;托管平台计费另核,且两处官方页面描述不一致时以签约/当前文档为准」
+- ❌ 不要写具体单价
+- ❌ 不要对专有许可下「不能用」等法律结论
+- ❌ 不要把许可证或计费差异写成能力差异
+
+---
+
+### 停止生成与取消订阅边界(选型时单独核对)
+
+会话壳定义里常写「中断/停止」,选型时要单独核对:**点停止后客户端停了什么**,以及**后端是否真的停止生成**。这与 MCP Apps 分发、GenUI 适用性、AG-UI 事件协议、许可证与计费是不同维度的问题。
+
+**先区分三件容易混淆的事**:
+
+1. **用户点「停止」**:停止当前这一轮回复的生成/显示。
+2. **AG-UI / 工具审批里的 interrupt**:Agent 停下来等人给输入或批准,之后恢复,不是用户主动取消。
+3. **登录、支付、正式下单**:必须回正式 App 的正式页面由人确认。这是产品策略与默认权限/审批,不要写成「Agent 不能自主执行」。
+
+也不要把「客户端停止显示」写成「模型或后端一定停止计费/停止生成」。
+
+**对照表**(核对日期 2026-12-14;未核对到的写「以官方文档为准 / 需自行实现」):
+
+| 方案 | 停止入口 | 停止后客户端做什么 | 是否通知后端/中止连接 | 依据链接 |
+|------|---------|------------------|---------------------|---------|
+| 自研会话层 | 自行实现停止按钮 | 取消流订阅;保留已显示内容由自己定 | 是否通知后端由自己实现 | 需自行实现 |
+| Flutter AI Toolkit(`flutter_ai_toolkit` 1.2.0) | `LlmChatView` 的 `onCancelCallback` / `cancelMessage` | `_onCancelMessage` 调用 `_pendingPromptResponse?.cancel()`;`cancel()` 取消的是对响应流的 `StreamSubscription` | 工具包文档没有说明会向后端发送停止请求;后端是否停止生成取决于 provider/后端实现,需自行核对。**不要写「AI Toolkit 会让模型停止」** | [llm_response.dart](https://github.com/flutter/ai/blob/main/lib/src/views/llm_chat_view/llm_response.dart);[onCancelCallback](https://pub.dev/documentation/flutter_ai_toolkit/latest/flutter_ai_toolkit/LlmChatView/onCancelCallback.html)(默认弹出带取消文案的 snackbar) |
+| Stream `stream_chat_flutter_ai` 0.3.0(第三方,非 Flutter 团队官方) | `ChatComposer` 发送按钮在流式输出时变成停止按钮;`onStopPressed` | 停止动作交给宿主/后端回调;文档写「Stopping keeps what the reply had written so far; stopping before it starts keeps the person's message.」;`StreamingMessageView` 打字机可能落后于后端,建议用 `onFinished` 判断文字是否完全显示后再把停止按钮换回发送 | 示例 `() => myBackend.stopGenerating()`;`AIConversationTransport` 要求实现 `stop` 来停止 agent;若接入 Stream Chat,示例用 `channel.stopAIResponse()` | https://pub.dev/packages/stream_chat_flutter_ai |
+| AG-UI Dart SDK `ag_ui` 0.3.0(事件协议客户端,不是会话壳) | `runAgent` 等接受 `cancelToken`;`cancelRun(runId)` | `CancelToken.cancel()` 停止向你的流投递事件;`cancelRun` 取消对应请求 token 并关闭活动流 | **不会中止底层 HTTP socket**,连接要等服务端关闭或系统空闲超时才释放;若需要真正中止连接,需为每次请求提供自定义 `IOClient` | https://pub.dev/packages/ag_ui ;[cancelRun](https://pub.dev/documentation/ag_ui/latest/ag_ui/AgUiClient/cancelRun.html) |
+| CopilotKit Flutter / `copilotkit` 0.1.0 | 运行与停止分别 POST 到 `agent/.../run` 与 `agent/.../stop/...` | Web 上 stopping a run aborts the request;等待人工回答的工具调用期间,Stopping the agent answers the call as cancelled,所以 stop 会结束该轮 | Web 上会 abort request。**移动端连接中止行为以官方文档为准**,不要推断与 Web 完全相同 | https://pub.dev/packages/copilotkit |
+| A2UI / `a2ui_flutter` | 不适用 | 渲染层,停止生成不属于它的职责 | 不适用 | 本文不重复 A2UI 接入步骤;见 `a2ui-flutter-generative-ui.md` |
+
+**选型结论**(技术负责人可执行):
+
+1. 选会话壳时,把「停止按钮是否存在」和「停止后后端是否真的停止生成」分开验收。
+2. 用 `ag_ui` 自己接事件流时,取消投递不等于断开连接;需要停止后端时要单独设计。
+3. 旅行场景示例:用户在行程草案生成中点停止,应保留已生成的草案文本并允许继续编辑;正式提交、登录、支付仍回正式页面由人确认。
+
+---
+
+### 会话历史持久化与恢复边界(选型时单独核对)
+
+会话壳定义里常写「历史消息、持久化」,选型时要单独核对:**历史存在哪里**、**有没有序列化接口**、**谁负责落盘或跨设备同步**。这与 MCP Apps 分发、GenUI 适用性、AG-UI 事件协议、许可证与计费、停止生成是不同维度的问题。
+
+**先区分几件容易混淆的事**:
+
+1. **「提供历史序列化/反序列化接口」≠「框架自动把历史保存到本地」≠「跨设备同步」**。有 `toJson`/`fromJson` 只说明你能自己存;不等于 SDK 替你写磁盘,也不等于换手机还能续上。
+2. **客户端显示的历史 ≠ 模型/后端持有的上下文**。谁负责把历史回传给模型(例如 `sendMessageStream` 自带 history、还是每次 `runAgent` 自己带 `messages`),要单独设计;不要默认「界面上能看到就等于模型记得」。
+3. **A2UI 是渲染层,不管聊天历史**;surface 状态与会话消息不是一回事。
+4. **登录、支付、正式下单仍必须回正式 App 的正式页面由人确认**。不要把任何持久化差异写成「Agent 不能自主执行」。
+
+**对照表**(核对日期 2026-12-15;未核对到的写「官方文档未说明 / 需自行实现」):
+
+| 方案 | 历史由谁持有(内存/宿主/后端) | 是否提供序列化接口 | 是否自带本地落盘 | 跨会话/跨设备恢复怎么做 | 依据链接 |
+|------|---------------------------|------------------|----------------|----------------------|---------|
+| 自研会话层 | 由自己决定(内存 / 本地 / 后端) | 自行设计 | 自行实现 | 自行实现(含跨设备同步策略) | 需自行实现 |
+| Flutter AI Toolkit(`flutter_ai_toolkit` 1.2.0) | `LlmProvider.history`(内存中的 `ChatMessage` 列表);`sendMessageStream` 会在响应完成时写入 history | ✅ `ChatMessage.toJson` / `ChatMessage.fromJson`;读写后赋回 `_provider.history` | ❌ **不**自动落盘;官方 feature-integration 与 history 示例由**宿主自行写文件**;示例注明依赖文件系统,在不支持落盘的环境(如浏览器)不可用 | 同设备跨启动:宿主用 `toJson`/`fromJson` 自行保存再恢复。**跨设备同步官方文档未说明**,需自行实现 | [feature-integration · Chat serialization](https://docs.flutter.dev/ai/ai-toolkit/feature-integration);[ChatMessage](https://pub.dev/documentation/flutter_ai_toolkit/latest/flutter_ai_toolkit/ChatMessage-class.html);[LlmProvider.history](https://pub.dev/documentation/flutter_ai_toolkit/latest/flutter_ai_toolkit/LlmProvider-class.html);[history 示例](https://github.com/flutter/ai/blob/main/example/lib/history/history.dart) |
+| Stream `stream_chat_flutter_ai` 0.3.0(Stream 公司第三方,非 Flutter 团队官方) | `AIConversation.messages` 为会话壳内存态;接 Stream Chat 时由 `ChannelTransport` 跟随 channel 的消息流 | `stream_chat_flutter_ai` 包页/文档**未**提供类似 AI Toolkit 的统一消息 `toJson`/`fromJson` 落盘 API;历史进出靠 `AIConversationTransport` 的 feed(`updateMessages` / `loadOlderMessages`) | ❌ AI 组件包本身**不**自带本地落盘。若接 Stream Chat,本地离线是**另一包** `stream_chat_persistence`(Stream Chat SDK),不是本包内置能力 | 接 Stream Chat:历史在 channel/后端,`loadOlderMessages` 拉更早消息;跨设备取决于 Stream Chat 后端与用户登录态。不接 Stream Chat:由宿主/自有后端负责持久化与恢复 | https://pub.dev/packages/stream_chat_flutter_ai ;[Conversation state](https://getstream.io/chat/docs/sdk/flutter/ai-components/conversation-state/);Stream Chat 离线另见 https://getstream.io/chat/docs/flutter-dart/flutter-offline/ (属 Stream Chat,非本包) |
+| AG-UI Dart SDK `ag_ui` 0.3.0(事件协议客户端,不是会话壳) | 每次 `SimpleRunAgentInput.messages` 由调用方传入;运行中可收 `MessagesSnapshotEvent` 等事件。SDK **不是**会话壳,不替你持有长期聊天列表 | ✅ 消息模型有 `toJson` / `fromJson`(如 `UserMessage`);用于协议编解码,不是「自动持久化会话」 | ❌ 官方文档未说明本地落盘 | 跨会话/跨设备由宿主或后端保存消息后再塞进下一次 `runAgent` 输入。**不要把协议层 `toJson` 写成自动同步** | https://pub.dev/packages/ag_ui ;[UserMessage](https://pub.dev/documentation/ag_ui/latest/ag_ui/UserMessage-class.html);https://docs.ag-ui.com/sdk/dart/overview |
+| CopilotKit Flutter / `copilotkit` 0.1.0(Very Good Ventures,非 Flutter 团队官方) | `CopilotAgentState.messages`(客户端内存);thread 由 Runtime 侧持有(是否持久取决于 Runtime 配置) | 有 `CopilotAgent.setMessages` / `addMessage` 可回填。**`Message` / `UserMessage` 官方 API 文档未列出统一的 `toJson`/`fromJson`**。`ThreadRecord.fromJson` 只覆盖线程元数据,不是完整消息历史 | ❌ 客户端包文档未说明自带本地落盘 | `connectAgent` 从 Runtime 为该 agent 当前 thread 保存的历史恢复;`switchAgentThread` 切换 thread;`ThreadsClient` 列/改线程元数据;`watchThreads` 可跨设备跟线程元数据变化。**消息本身能否跨设备恢复,取决于 Copilot Runtime 是否持久化 thread**(官方 Web 文档:无持久 store 时默认 in-memory runner 重启/换实例会丢)。不要把「有 `setMessages`」写成「自动本地持久化」 | https://pub.dev/packages/copilotkit ;[CopilotKitClient.connectAgent](https://pub.dev/documentation/copilotkit/latest/copilotkit/CopilotKitClient/connectAgent.html);[CopilotAgent.setMessages](https://pub.dev/documentation/copilotkit/latest/copilotkit/CopilotAgent/setMessages.html);[ThreadsClient](https://pub.dev/documentation/copilotkit/latest/copilotkit/ThreadsClient-class.html);线程生命周期(Web 文档,核对 Runtime 行为):https://docs.copilotkit.ai/threads-lifecycle |
+| A2UI / `a2ui_flutter` 0.6.0 | 不适用(渲染 surface,不管聊天历史) | 不适用 | 不适用 | 不适用 | 本文不重复 A2UI 接入步骤;见 `a2ui-flutter-generative-ui.md` |
+
+**选型结论**(技术负责人可执行):
+
+1. 选会话壳时,把「能不能序列化」「会不会自动落盘」「跨设备谁同步」分开写进验收清单;有序列化接口 ≠ 自动持久化 ≠ 自动同步。
+2. 旅行场景:用户隔天重新打开「海边酒店」会话,或换设备继续改行程草案——若选 AI Toolkit,需自建本地/后端存储并用 `ChatMessage.toJson`/`fromJson` 恢复,且跨设备需自研同步;若选 Stream 且消息进 channel,跨设备可跟 Stream Chat 后端与登录态走,但 AI 组件包本身不负责落盘;若选 CopilotKit,优先核对 Runtime 是否持久化 thread,再用 `connectAgent` / `switchAgentThread` 恢复,不要假设客户端会写本地库。
+3. 正式提交行程、登录、支付仍回正式 App 页面由人确认;持久化只解决「对话与草案能不能续上」,不改变高风险操作回跳边界。
 
 ---
 
@@ -950,6 +1194,7 @@ Flutter AI Toolkit(会话壳)
 - [ ] Agent 能流式回复文本
 - [ ] 历史消息正确显示
 - [ ] 附件(图片/文件)能上传
+- [ ] 点停止后,客户端停止显示,并核对后端是否停止生成(按上表)
 
 **GenUI surface**(若使用):
 
@@ -1082,7 +1327,8 @@ Flutter AI Toolkit(会话壳)
 
 - 不要把 AG-UI 写成 A2UI
 - 不要把 A2UI 写成 AG-UI
-- 社区包(如 `agentivity_ag_ui`)必须标明第三方
+- `ag_ui` 是 AG-UI 事件协议的 Dart 客户端(事件协议层),不是会话壳/聊天 UI;用了仍需会话壳显示消息
+- 第三方包(如 `agentivity_ag_ui`)必须标明第三方,且不要与 `ag_ui` 混为一谈
 
 ---
 
@@ -1099,6 +1345,8 @@ Flutter AI Toolkit(会话壳)
   - Agent 只返回文本或简单 JSON
   - 会话壳(如 Flutter AI Toolkit)已处理事件
   - 不想增加复杂度
+
+**Dart 客户端边界**:若接 AG-UI,可用文档所列 Dart SDK `ag_ui`(事件协议客户端,不是会话壳)。安装版本以 pub.dev 当前版本为准,不要照抄文档示例里的 `^1.0.0`。确认类事件仍不替代正式 App 上的登录/支付/下单确认。
 
 **本文不深入 AG-UI 实现**,若需要,参考官方文档。
 
@@ -1184,6 +1432,42 @@ Flutter AI Toolkit(会话壳)
 
 ---
 
+### 11. MCP / MCP Apps 和 Flutter 客户端会话壳是什么关系?
+
+**关键区分**:
+
+- **MCP**:Agent ↔ Tools & Data 的工具协议
+- **MCP Apps**:MCP 的官方扩展,让服务器返回交互式 HTML,在外部 MCP 宿主(如 Claude Desktop、ChatGPT)里渲染
+- **不是 Flutter 聊天框架的替代选项**
+
+**三层协议(AG-UI 官方文档)**:
+
+- Agent ↔ User Interaction:AG-UI
+- Agent ↔ Tools & Data:MCP
+- Agent ↔ Agent:A2A
+
+**Flutter App 内对话场景**:
+
+- 继续用会话壳(自研 / Flutter AI Toolkit / Stream)+ 可选 AG-UI 事件协议 + 可选 A2UI GenUI
+- MCP 可作为工具调用的传输协议(A2UI 官方 MCP 集成方式 1 和 2)
+- MCP Apps 解决的是「界面出现在别人的 MCP 宿主里」或「在 A2UI web surface 里嵌第三方 HTML」
+
+**Flutter 侧 MCP Apps 支持现状**:
+
+- **a2ui_flutter 0.6.0 basic catalog**:没有 `McpApp`、`WebView`、`iframe`
+- **不要写 a2ui_flutter 已支持嵌入 MCP Apps**
+- 若提到社区包 `flutter_genui_mcp`,必须标明第三方、非官方
+- 更稳妥做法:**以 a2ui_flutter 官方文档为准**
+
+**产品分发场景**:
+
+- 若要把助手分发到 Claude / ChatGPT / VS Code:这是外部宿主分发,单独决策
+- **不要因此替换 App 内会话壳**
+
+见本文 ### 8。
+
+---
+
 ## 📚 最佳实践
 
 ### 1. 先确定性 UI,再 GenUI
@@ -1260,6 +1544,7 @@ Flutter AI Toolkit(会话壳)
 - pub.dev:https://pub.dev/packages/a2ui_flutter (版本 0.6.0,0.6.0 要求 a2ui_core ^0.10.0)
 - pub.dev:https://pub.dev/packages/a2ui_core (版本 0.10.0)
 - pub.dev:https://pub.dev/packages/a2ui_agent (版本 0.6.0)
+- **已停用前身包**:https://pub.dev/packages/genui (版本 0.10.4;pub.dev 已标 discontinued / replaced by a2ui_flutter,核对日期 2026-12-12;README 亦称由 a2ui_flutter、a2ui_core、a2ui_agent 共同替代)
 
 **Stream 生成式 UI 渲染器**(第三方):
 
@@ -1284,6 +1569,63 @@ Flutter AI Toolkit(会话壳)
 **AG-UI**(若需要):
 
 - 官方文档:https://docs.ag-ui.com/ (若写入,以当前文档为准)
+- Dart SDK 文档:https://docs.ag-ui.com/sdk/dart/overview (`ag_ui`;安装版本以 pub.dev 为准,核对日期 2026-12-12)
+- pub.dev:`ag_ui` https://pub.dev/packages/ag_ui (0.3.0;事件协议客户端,非会话壳)
+
+**MCP / MCP Apps**:
+
+- MCP 核心协议:https://modelcontextprotocol.io/
+- MCP Apps 扩展:https://modelcontextprotocol.io/extensions/apps/overview
+- MCP Apps 博客:https://blog.modelcontextprotocol.io/posts/2026-01-26-mcp-apps/ (2026-01-26)
+- A2UI 的 MCP 集成指南:https://a2ui.org/guides/mcp-overview/
+- 在 A2UI 里嵌入 MCP Apps:https://a2ui.org/guides/mcp-apps-in-a2ui/
+- 在 MCP Apps 里显示 A2UI:https://a2ui.org/guides/a2ui-in-mcp-apps/
+
+### 许可证与计费来源(已核对,2026-12-13)
+
+- Flutter AI Toolkit 许可证:https://pub.dev/packages/flutter_ai_toolkit/license (BSD-3-Clause)
+- Flutter AI Toolkit 文档(`firebase_options.dart` 安全提醒):https://docs.flutter.dev/ai/ai-toolkit
+- Firebase AI Logic pricing:https://firebase.google.com/docs/ai-logic/pricing
+- Stream `stream_chat_flutter_ai` 包页 License 段:https://pub.dev/packages/stream_chat_flutter_ai
+- Stream `stream_chat_flutter_ai` 许可证正文:https://pub.dev/packages/stream_chat_flutter_ai/license
+- Stream `stream_core_flutter` 许可证:https://pub.dev/packages/stream_core_flutter/license
+- Stream `stream_chat_flutter_ai_a2ui` 许可证:https://pub.dev/packages/stream_chat_flutter_ai_a2ui/license
+- Stream `stream_chat_flutter_ai_openui` 包页(含 OpenUI MIT / THIRD_PARTY_NOTICES 说明):https://pub.dev/packages/stream_chat_flutter_ai_openui
+- Stream `stream_chat_flutter_ai_openui` 许可证正文:https://pub.dev/packages/stream_chat_flutter_ai_openui/license
+- CopilotKit Flutter 许可证:https://pub.dev/packages/copilotkit_flutter/license (MIT)
+- CopilotKit 核心包许可证:https://pub.dev/packages/copilotkit/license (MIT)
+- CopilotKit pricing:https://www.copilotkit.ai/pricing
+- CopilotKit Intelligence plans:https://docs.copilotkit.ai/intelligence/plans
+- `a2ui_flutter` 许可证:https://pub.dev/packages/a2ui_flutter/license (Apache-2.0, MIT)
+- `ag_ui` 许可证:https://pub.dev/packages/ag_ui/license (MIT)
+- OpenUI 仓库:https://github.com/thesysdev/openui (MIT)
+
+**停止与取消来源**(已核对,2026-12-14):
+
+- Flutter AI Toolkit `llm_response.dart`:`https://github.com/flutter/ai/blob/main/lib/src/views/llm_chat_view/llm_response.dart`
+- Flutter AI Toolkit `onCancelCallback`:`https://pub.dev/documentation/flutter_ai_toolkit/latest/flutter_ai_toolkit/LlmChatView/onCancelCallback.html`
+- Stream `stream_chat_flutter_ai`:`https://pub.dev/packages/stream_chat_flutter_ai`
+- AG-UI Dart SDK `ag_ui`:`https://pub.dev/packages/ag_ui`
+- AG-UI `cancelRun`:`https://pub.dev/documentation/ag_ui/latest/ag_ui/AgUiClient/cancelRun.html`
+- CopilotKit / `copilotkit`:`https://pub.dev/packages/copilotkit`
+
+### 会话历史与持久化来源(已核对,2026-12-15)
+
+- Flutter AI Toolkit feature-integration(含 Chat serialization/deserialization):https://docs.flutter.dev/ai/ai-toolkit/feature-integration
+- Flutter AI Toolkit `ChatMessage`:`https://pub.dev/documentation/flutter_ai_toolkit/latest/flutter_ai_toolkit/ChatMessage-class.html`
+- Flutter AI Toolkit `LlmProvider.history`:`https://pub.dev/documentation/flutter_ai_toolkit/latest/flutter_ai_toolkit/LlmProvider-class.html`
+- Flutter AI Toolkit history 示例:`https://github.com/flutter/ai/blob/main/example/lib/history/history.dart`
+- Stream `stream_chat_flutter_ai`:`https://pub.dev/packages/stream_chat_flutter_ai`
+- Stream AI Conversation state:`https://getstream.io/chat/docs/sdk/flutter/ai-components/conversation-state/`
+- Stream Chat 离线持久化(属 Stream Chat SDK,非 `stream_chat_flutter_ai` 内置):`https://getstream.io/chat/docs/flutter-dart/flutter-offline/`
+- AG-UI Dart SDK `ag_ui`:`https://pub.dev/packages/ag_ui`
+- AG-UI `UserMessage`:`https://pub.dev/documentation/ag_ui/latest/ag_ui/UserMessage-class.html`
+- AG-UI Dart overview:`https://docs.ag-ui.com/sdk/dart/overview`
+- CopilotKit / `copilotkit`:`https://pub.dev/packages/copilotkit`
+- CopilotKit `connectAgent`:`https://pub.dev/documentation/copilotkit/latest/copilotkit/CopilotKitClient/connectAgent.html`
+- CopilotKit `setMessages`:`https://pub.dev/documentation/copilotkit/latest/copilotkit/CopilotAgent/setMessages.html`
+- CopilotKit `ThreadsClient`:`https://pub.dev/documentation/copilotkit/latest/copilotkit/ThreadsClient-class.html`
+- CopilotKit Thread & History Lifecycle(Web 文档,核对 Runtime 持久化行为):`https://docs.copilotkit.ai/threads-lifecycle`
 
 ---
 
@@ -1312,6 +1654,7 @@ Flutter AI Toolkit(会话壳)
 
 - **审计对话方案**:[prompts/conversation/audit-conversation-approach.md](../prompts/conversation/audit-conversation-approach.md)
 - **起草分层架构**:[prompts/conversation/draft-conversation-architecture.md](../prompts/conversation/draft-conversation-architecture.md)
+- **场景方案边界映射**:[prompts/conversation/map-scenario-boundaries.md](../prompts/conversation/map-scenario-boundaries.md)
 - **审计 GenUI 适用性**:[prompts/genui/audit-genui-fit.md](../prompts/genui/audit-genui-fit.md)
 
 ---

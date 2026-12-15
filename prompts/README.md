@@ -170,6 +170,7 @@
 
 - [audit-conversation-approach.md](conversation/audit-conversation-approach.md) — 审计产品需求，判断该自研会话层、用对话框架（Flutter AI Toolkit / Stream），还是加 A2UI/事件协议，并列出分层方案
 - [draft-conversation-architecture.md](conversation/draft-conversation-architecture.md) — 按审计结果起草分层方案，明确会话壳、事件协议、GenUI 表面、确定性页面的职责与数据流向
+- [map-scenario-boundaries.md](conversation/map-scenario-boundaries.md) — 给定具体场景，逐场景判定该用会话壳、事件协议、原生 GenUI（A2UI）、MCP Apps 还是确定性页面，明确旅行场景边界（AI 对话、行程编辑、酒店详情、景区详情、外部宿主分发）
 
 ---
 

@@ -785,6 +785,36 @@ AG-UI 官方概述把协议分成三层:
 
 ---
 
+### 会话历史持久化与恢复边界(选型时单独核对)
+
+会话壳定义里常写「历史消息、持久化」,选型时要单独核对:**历史存在哪里**、**有没有序列化接口**、**谁负责落盘或跨设备同步**。这与 MCP Apps 分发、GenUI 适用性、AG-UI 事件协议、许可证与计费、停止生成是不同维度的问题。
+
+**先区分几件容易混淆的事**:
+
+1. **「提供历史序列化/反序列化接口」≠「框架自动把历史保存到本地」≠「跨设备同步」**。有 `toJson`/`fromJson` 只说明你能自己存;不等于 SDK 替你写磁盘,也不等于换手机还能续上。
+2. **客户端显示的历史 ≠ 模型/后端持有的上下文**。谁负责把历史回传给模型(例如 `sendMessageStream` 自带 history、还是每次 `runAgent` 自己带 `messages`),要单独设计;不要默认「界面上能看到就等于模型记得」。
+3. **A2UI 是渲染层,不管聊天历史**;surface 状态与会话消息不是一回事。
+4. **登录、支付、正式下单仍必须回正式 App 的正式页面由人确认**。不要把任何持久化差异写成「Agent 不能自主执行」。
+
+**对照表**(核对日期 2026-12-15;未核对到的写「官方文档未说明 / 需自行实现」):
+
+| 方案 | 历史由谁持有(内存/宿主/后端) | 是否提供序列化接口 | 是否自带本地落盘 | 跨会话/跨设备恢复怎么做 | 依据链接 |
+|------|---------------------------|------------------|----------------|----------------------|---------|
+| 自研会话层 | 由自己决定(内存 / 本地 / 后端) | 自行设计 | 自行实现 | 自行实现(含跨设备同步策略) | 需自行实现 |
+| Flutter AI Toolkit(`flutter_ai_toolkit` 1.2.0) | `LlmProvider.history`(内存中的 `ChatMessage` 列表);`sendMessageStream` 会在响应完成时写入 history | ✅ `ChatMessage.toJson` / `ChatMessage.fromJson`;读写后赋回 `_provider.history` | ❌ **不**自动落盘;官方 feature-integration 与 history 示例由**宿主自行写文件**;示例注明依赖文件系统,在不支持落盘的环境(如浏览器)不可用 | 同设备跨启动:宿主用 `toJson`/`fromJson` 自行保存再恢复。**跨设备同步官方文档未说明**,需自行实现 | [feature-integration · Chat serialization](https://docs.flutter.dev/ai/ai-toolkit/feature-integration);[ChatMessage](https://pub.dev/documentation/flutter_ai_toolkit/latest/flutter_ai_toolkit/ChatMessage-class.html);[LlmProvider.history](https://pub.dev/documentation/flutter_ai_toolkit/latest/flutter_ai_toolkit/LlmProvider-class.html);[history 示例](https://github.com/flutter/ai/blob/main/example/lib/history/history.dart) |
+| Stream `stream_chat_flutter_ai` 0.3.0(Stream 公司第三方,非 Flutter 团队官方) | `AIConversation.messages` 为会话壳内存态;接 Stream Chat 时由 `ChannelTransport` 跟随 channel 的消息流 | `stream_chat_flutter_ai` 包页/文档**未**提供类似 AI Toolkit 的统一消息 `toJson`/`fromJson` 落盘 API;历史进出靠 `AIConversationTransport` 的 feed(`updateMessages` / `loadOlderMessages`) | ❌ AI 组件包本身**不**自带本地落盘。若接 Stream Chat,本地离线是**另一包** `stream_chat_persistence`(Stream Chat SDK),不是本包内置能力 | 接 Stream Chat:历史在 channel/后端,`loadOlderMessages` 拉更早消息;跨设备取决于 Stream Chat 后端与用户登录态。不接 Stream Chat:由宿主/自有后端负责持久化与恢复 | https://pub.dev/packages/stream_chat_flutter_ai ;[Conversation state](https://getstream.io/chat/docs/sdk/flutter/ai-components/conversation-state/);Stream Chat 离线另见 https://getstream.io/chat/docs/flutter-dart/flutter-offline/ (属 Stream Chat,非本包) |
+| AG-UI Dart SDK `ag_ui` 0.3.0(事件协议客户端,不是会话壳) | 每次 `SimpleRunAgentInput.messages` 由调用方传入;运行中可收 `MessagesSnapshotEvent` 等事件。SDK **不是**会话壳,不替你持有长期聊天列表 | ✅ 消息模型有 `toJson` / `fromJson`(如 `UserMessage`);用于协议编解码,不是「自动持久化会话」 | ❌ 官方文档未说明本地落盘 | 跨会话/跨设备由宿主或后端保存消息后再塞进下一次 `runAgent` 输入。**不要把协议层 `toJson` 写成自动同步** | https://pub.dev/packages/ag_ui ;[UserMessage](https://pub.dev/documentation/ag_ui/latest/ag_ui/UserMessage-class.html);https://docs.ag-ui.com/sdk/dart/overview |
+| CopilotKit Flutter / `copilotkit` 0.1.0(Very Good Ventures,非 Flutter 团队官方) | `CopilotAgentState.messages`(客户端内存);thread 由 Runtime 侧持有(是否持久取决于 Runtime 配置) | 有 `CopilotAgent.setMessages` / `addMessage` 可回填。**`Message` / `UserMessage` 官方 API 文档未列出统一的 `toJson`/`fromJson`**。`ThreadRecord.fromJson` 只覆盖线程元数据,不是完整消息历史 | ❌ 客户端包文档未说明自带本地落盘 | `connectAgent` 从 Runtime 为该 agent 当前 thread 保存的历史恢复;`switchAgentThread` 切换 thread;`ThreadsClient` 列/改线程元数据;`watchThreads` 可跨设备跟线程元数据变化。**消息本身能否跨设备恢复,取决于 Copilot Runtime 是否持久化 thread**(官方 Web 文档:无持久 store 时默认 in-memory runner 重启/换实例会丢)。不要把「有 `setMessages`」写成「自动本地持久化」 | https://pub.dev/packages/copilotkit ;[CopilotKitClient.connectAgent](https://pub.dev/documentation/copilotkit/latest/copilotkit/CopilotKitClient/connectAgent.html);[CopilotAgent.setMessages](https://pub.dev/documentation/copilotkit/latest/copilotkit/CopilotAgent/setMessages.html);[ThreadsClient](https://pub.dev/documentation/copilotkit/latest/copilotkit/ThreadsClient-class.html);线程生命周期(Web 文档,核对 Runtime 行为):https://docs.copilotkit.ai/threads-lifecycle |
+| A2UI / `a2ui_flutter` 0.6.0 | 不适用(渲染 surface,不管聊天历史) | 不适用 | 不适用 | 不适用 | 本文不重复 A2UI 接入步骤;见 `a2ui-flutter-generative-ui.md` |
+
+**选型结论**(技术负责人可执行):
+
+1. 选会话壳时,把「能不能序列化」「会不会自动落盘」「跨设备谁同步」分开写进验收清单;有序列化接口 ≠ 自动持久化 ≠ 自动同步。
+2. 旅行场景:用户隔天重新打开「海边酒店」会话,或换设备继续改行程草案——若选 AI Toolkit,需自建本地/后端存储并用 `ChatMessage.toJson`/`fromJson` 恢复,且跨设备需自研同步;若选 Stream 且消息进 channel,跨设备可跟 Stream Chat 后端与登录态走,但 AI 组件包本身不负责落盘;若选 CopilotKit,优先核对 Runtime 是否持久化 thread,再用 `connectAgent` / `switchAgentThread` 恢复,不要假设客户端会写本地库。
+3. 正式提交行程、登录、支付仍回正式 App 页面由人确认;持久化只解决「对话与草案能不能续上」,不改变高风险操作回跳边界。
+
+---
+
 ## 🚀 完整流程
 
 下面用「旅行 App 要加 AI 对话功能,需要对话、推荐、对比、详情、预订」贯穿全流程。
@@ -1578,6 +1608,24 @@ Flutter AI Toolkit(会话壳)
 - AG-UI Dart SDK `ag_ui`:`https://pub.dev/packages/ag_ui`
 - AG-UI `cancelRun`:`https://pub.dev/documentation/ag_ui/latest/ag_ui/AgUiClient/cancelRun.html`
 - CopilotKit / `copilotkit`:`https://pub.dev/packages/copilotkit`
+
+### 会话历史与持久化来源(已核对,2026-12-15)
+
+- Flutter AI Toolkit feature-integration(含 Chat serialization/deserialization):https://docs.flutter.dev/ai/ai-toolkit/feature-integration
+- Flutter AI Toolkit `ChatMessage`:`https://pub.dev/documentation/flutter_ai_toolkit/latest/flutter_ai_toolkit/ChatMessage-class.html`
+- Flutter AI Toolkit `LlmProvider.history`:`https://pub.dev/documentation/flutter_ai_toolkit/latest/flutter_ai_toolkit/LlmProvider-class.html`
+- Flutter AI Toolkit history 示例:`https://github.com/flutter/ai/blob/main/example/lib/history/history.dart`
+- Stream `stream_chat_flutter_ai`:`https://pub.dev/packages/stream_chat_flutter_ai`
+- Stream AI Conversation state:`https://getstream.io/chat/docs/sdk/flutter/ai-components/conversation-state/`
+- Stream Chat 离线持久化(属 Stream Chat SDK,非 `stream_chat_flutter_ai` 内置):`https://getstream.io/chat/docs/flutter-dart/flutter-offline/`
+- AG-UI Dart SDK `ag_ui`:`https://pub.dev/packages/ag_ui`
+- AG-UI `UserMessage`:`https://pub.dev/documentation/ag_ui/latest/ag_ui/UserMessage-class.html`
+- AG-UI Dart overview:`https://docs.ag-ui.com/sdk/dart/overview`
+- CopilotKit / `copilotkit`:`https://pub.dev/packages/copilotkit`
+- CopilotKit `connectAgent`:`https://pub.dev/documentation/copilotkit/latest/copilotkit/CopilotKitClient/connectAgent.html`
+- CopilotKit `setMessages`:`https://pub.dev/documentation/copilotkit/latest/copilotkit/CopilotAgent/setMessages.html`
+- CopilotKit `ThreadsClient`:`https://pub.dev/documentation/copilotkit/latest/copilotkit/ThreadsClient-class.html`
+- CopilotKit Thread & History Lifecycle(Web 文档,核对 Runtime 持久化行为):`https://docs.copilotkit.ai/threads-lifecycle`
 
 ---
 
